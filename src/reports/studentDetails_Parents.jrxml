@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.11.0.final using JasperReports Library version 6.11.0-0c4056ccaa4d25a5a8c45672d2f764ea3498bebb  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="studentDetails_Parents" pageWidth="750" pageHeight="802" columnWidth="750" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="0031e91b-705a-459b-8f88-5820f6129749">
+	<property name="ireport.zoom" value="1.3310000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="studentId" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT U.USER_NAME, AES_DECRYPT(UNHEX(U.PASSWORD), UNHEX(SHA2('The secret passphrase', 512))) PASSWORD,
+		U.FIRST_NAME, U.LAST_NAME, U.ADDRESS, U.E_MAIL EMAIL, U.PHONE, U.CITY_RESIDENCE CITY, 
+	P.PROFESSION, P.WORKPLACE, 
+    CASE WHEN S.FATHER_ID = U.USER_ID THEN 'Père' 
+		 WHEN S.MOTHER_ID = U.USER_ID THEN 'Mère'
+         ELSE 'Tuteur'
+	END RELATION
+	FROM USERS U
+	JOIN STUDENT S ON (S.FATHER_ID = U.USER_ID OR S.MOTHER_ID = U.USER_ID OR S.TUTOR_ID = U.USER_ID)
+	JOIN PARENT P ON P.USER_ID = U.USER_ID 
+	WHERE S.STUDENT_ID = $P{studentId}]]>
+	</queryString>
+	<field name="USER_NAME" class="java.lang.String"/>
+	<field name="PASSWORD" class="java.lang.String"/>
+	<field name="FIRST_NAME" class="java.lang.String"/>
+	<field name="LAST_NAME" class="java.lang.String"/>
+	<field name="ADDRESS" class="java.lang.String"/>
+	<field name="EMAIL" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="PROFESSION" class="java.lang.String"/>
+	<field name="WORKPLACE" class="java.lang.String"/>
+	<field name="RELATION" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<columnHeader>
+		<band height="17">
+			<staticText>
+				<reportElement x="12" y="0" width="38" height="15" uuid="e90073d9-1622-42cf-a384-eb8b704c2d29"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Lien]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="150" y="1" width="100" height="15" uuid="9433ea38-30df-44df-b976-79c35a9bb4a1"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="250" y="0" width="124" height="15" uuid="07bd510f-fd46-445d-a5dc-c416bae7797f"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Prenom]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="374" y="0" width="66" height="15" uuid="45c464d0-f8d5-4131-a762-1d305766ce21"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Telephone]]></text>
+			</staticText>
+			<line>
+				<reportElement x="13" y="14" width="728" height="1" uuid="230b80a1-f16e-455b-b2ce-8246b1ba5382"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="662" y="0" width="88" height="15" uuid="1aa7a22a-6787-408d-b05c-94e10166c62c"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Lieu de travail]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="440" y="0" width="130" height="15" uuid="4631eb54-818d-4354-b857-a6c27c733139"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[E-mail]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="50" y="0" width="100" height="15" uuid="7fc7ad43-e94b-4e6f-b905-d60300c11f2d"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom uti / MP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="570" y="-1" width="92" height="15" uuid="d34caabc-dc9e-4056-baa0-1ae729e13863"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Profession]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="150" y="0" width="100" height="15" uuid="7d3c7224-352b-4c8e-a3d8-064c99344081"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="250" y="1" width="124" height="15" uuid="e1705f47-55d2-45e6-9b89-36bf38460f14"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="375" y="1" width="65" height="15" uuid="d099bf06-1f53-483d-89a9-ea65e8a98b6e"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PHONE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="440" y="1" width="130" height="15" uuid="4f090612-8198-49fd-99b4-1ca9d00e1fec"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{EMAIL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="12" y="0" width="38" height="15" uuid="70782ed2-461d-42aa-9c81-0950c9ac6022"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RELATION}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="570" y="0" width="92" height="15" uuid="7285a134-6236-4b6e-a2f3-381bf86249f3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PROFESSION}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="662" y="0" width="88" height="15" uuid="ac43e0c2-2b2f-470f-a9c4-6293a4201018"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{WORKPLACE}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="13" y="15" width="728" height="1" uuid="54644249-3d12-4a3b-802d-c6d8e8102f0a"/>
+				<graphicElement>
+					<pen lineWidth="0.25"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement x="50" y="0" width="100" height="15" uuid="3a864386-2da2-4a75-9a60-e38372c89bb6"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{USER_NAME} +" / " + $F{PASSWORD}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

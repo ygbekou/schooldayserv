@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="idCardEmployee" pageWidth="243" pageHeight="153" orientation="Landscape" columnWidth="243" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n_fr_FR" uuid="a1ce2892-313d-4055-9251-ae90d8a70a19">
+	<property name="ireport.zoom" value="2.143588810000007"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.unit." value="cm"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="cm"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="cm"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="cm"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="cm"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="cm"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="cm"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNETUNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="3c0c9df0-2f9c-4552-9f65-5d75edc89849">
+		<queryString>
+			<![CDATA[SELECT  report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="USER_IMAGE_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivui\\src\\assets\\images\\user\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="matricule" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT *
+FROM (
+    SELECT  
+        U.LAST_NAME,
+        CONCAT_WS(' ', U.MIDDLE_NAME, U.FIRST_NAME) AS FIRST_NAME,
+        E.MATRICULE,
+        E.HIRED_DATE,
+        S.DIRECTOR,
+        S.SLOGAN,
+        P.NAME AS POSITION,
+        U.PIC,
+        U.PHONE,
+        U.SEX,
+        S.NAME AS SCHOOL_NAME,
+        D.NAME AS DEPARTMENT,
+        S.ADDRESS AS SADDRESS,
+        S.PHONE AS SPHONE,
+        CO.NAME AS NATIONALITY,
+        TRIM(U.CITY_OF_BIRTH) AS CITY_OF_BIRTH
+    FROM SCHOOL S
+    JOIN EMPLOYEE E ON 1=1
+    INNER JOIN USERS U ON U.USER_ID = E.USER_ID
+    LEFT JOIN COUNTRY CO ON CO.COUNTRY_ID = U.COUNTRY_ORIGIN
+    LEFT JOIN POSITION P ON E.POSITION_ID = P.POSITION_ID
+    LEFT JOIN DEPARTMENT D ON D.DEPARTMENT_ID = E.DEPARTMENT_ID
+    WHERE E.MATRICULE = $P{matricule}
+
+    UNION ALL
+
+    SELECT  
+        U.LAST_NAME,
+        CONCAT_WS(' ', U.MIDDLE_NAME, U.FIRST_NAME) AS FIRST_NAME,
+        E.MATRICULE,
+        E.HIRED_DATE,
+        S.DIRECTOR,
+        S.SLOGAN,
+        P.NAME AS POSITION,
+        U.PIC,
+        U.PHONE,
+        U.SEX,
+        S.NAME AS SCHOOL_NAME,
+        D.NAME AS DEPARTMENT,
+        S.ADDRESS AS SADDRESS,
+        S.PHONE AS SPHONE,
+        CO.NAME AS NATIONALITY,
+        TRIM(U.CITY_OF_BIRTH) AS CITY_OF_BIRTH
+    FROM SCHOOL S
+    JOIN TEACHER E ON 1=1
+    INNER JOIN USERS U ON U.USER_ID = E.USER_ID
+    LEFT JOIN COUNTRY CO ON CO.COUNTRY_ID = U.COUNTRY_ORIGIN
+    LEFT JOIN POSITION P ON E.POSITION_ID = P.POSITION_ID
+    LEFT JOIN DEPARTMENT D ON D.DEPARTMENT_ID = E.DEPARTMENT_ID
+    WHERE E.MATRICULE = $P{matricule}
+) AS T
+ORDER BY T.HIRED_DATE DESC
+LIMIT 1]]>
+	</queryString>
+	<field name="LAST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LAST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="FIRST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FIRST_NAME"/>
+	</field>
+	<field name="MATRICULE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MATRICULE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="teacher"/>
+	</field>
+	<field name="HIRED_DATE" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.label" value="HIRED_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="DIRECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DIRECTOR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="SLOGAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SLOGAN"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="POSITION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="POSITION"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="position"/>
+	</field>
+	<field name="PIC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PIC"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="PHONE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PHONE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="SEX" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SEX"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="SCHOOL_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SCHOOL_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="DEPARTMENT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DEPARTMENT"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="department"/>
+	</field>
+	<field name="SADDRESS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SADDRESS"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="SPHONE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SPHONE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="NATIONALITY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="NATIONALITY"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="country"/>
+	</field>
+	<field name="CITY_OF_BIRTH" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CITY_OF_BIRTH"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<group name="Groupe1">
+		<groupHeader>
+			<band height="149">
+				<textField>
+					<reportElement x="38" y="0" width="160" height="11" forecolor="#000000" uuid="ca364d6b-1095-4373-b952-3c4e725a9e8f">
+						<property name="com.jaspersoft.studio.unit.height" value="cm"/>
+					</reportElement>
+					<textElement textAlignment="Center" verticalAlignment="Bottom">
+						<font size="5" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SCHOOL_NAME}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="38" y="12" width="160" height="7" forecolor="#000000" uuid="e2cbd018-1e01-490f-b5e4-e5b40af44c28">
+						<property name="com.jaspersoft.studio.unit.height" value="cm"/>
+					</reportElement>
+					<textElement textAlignment="Center">
+						<font size="5" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SADDRESS}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="38" y="19" width="160" height="7" forecolor="#000000" uuid="e8106645-1b8c-4917-9933-625677aa92c0"/>
+					<textElement textAlignment="Center">
+						<font size="5" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Tél" + " : " + $F{SPHONE}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Transparent" x="-2" y="133" width="242" height="16" forecolor="#000000" uuid="5eecf20b-ae70-47d0-8cd7-a4f47727f75b"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="5" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SLOGAN}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="1" y="30" width="242" height="17" forecolor="#FF0000" uuid="d5d0d18e-f3d6-4c42-8ae7-6695c8d3e2b4"/>
+					<textElement textAlignment="Center">
+						<font size="9"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DEPARTMENT}]]></textFieldExpression>
+				</textField>
+				<componentElement>
+					<reportElement x="1" y="41" width="134" height="92" uuid="3154e105-ee26-4da2-bbff-a852161e550d"/>
+					<jr:QRCode xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+						<jr:codeExpression><![CDATA[$F{MATRICULE}]]></jr:codeExpression>
+					</jr:QRCode>
+				</componentElement>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band height="153" splitType="Stretch">
+			<image scaleImage="FillFrame">
+				<reportElement x="0" y="0" width="243" height="153" uuid="a9f8af91-6a36-4f8c-96a2-6c02197a87f3"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} +"bg2.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<detail>
+		<band height="153">
+			<rectangle>
+				<reportElement x="0" y="143" width="243" height="10" backcolor="#003366" uuid="6271ec23-5c1d-4bf0-bf85-b19bc028964f"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<image scaleImage="RetainShape" hAlign="Center" vAlign="Top" onErrorType="Blank">
+				<reportElement x="0" y="0" width="96" height="33" uuid="3a06f165-b1f4-4c6e-adc2-7fee8ba54299">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					<property name="com.jaspersoft.studio.unit.width" value="pixel"/>
+				</reportElement>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "logo_hd.jpg"]]></imageExpression>
+			</image>
+			<image scaleImage="FillFrame" vAlign="Middle" onErrorType="Blank">
+				<reportElement x="0" y="43" width="90" height="100" uuid="284aeb97-a21e-4f4d-a3d4-08d67ac0291a"/>
+				<box>
+					<pen lineWidth="1.0" lineStyle="Solid" lineColor="#0066FF"/>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<imageExpression><![CDATA[$P{USER_IMAGE_DIR} +$F{PIC}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="96" y="132" width="135" height="11" uuid="23ed7fd4-546e-4dd8-8cc5-a0e4937b0d82">
+					<property name="com.jaspersoft.studio.unit.height" value="cm"/>
+				</reportElement>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DIRECTOR}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="96" y="102" width="58" height="11" uuid="6f635d53-8b58-4d7a-a075-6086dfd5068f">
+					<property name="com.jaspersoft.studio.unit.height" value="cm"/>
+				</reportElement>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Le Directeur"]]></textFieldExpression>
+			</textField>
+			<image scaleImage="FillFrame">
+				<reportElement x="96" y="113" width="58" height="19" uuid="16fc8dbc-9797-471a-9944-14909d7c793a"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "signature_transparent.png"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="96" y="14" width="47" height="11" forecolor="#000000" uuid="39b44bf3-a0eb-40ed-b590-af317693eaa6"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nom : "]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="143" y="14" width="100" height="11" forecolor="#000000" uuid="9139e4db-2100-443a-a9ca-254c3fc50fba"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="96" y="25" width="47" height="11" uuid="6bd9bf8c-af3c-4a87-98f7-be95805a9001"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Prénom(s) : "]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="143" y="25" width="100" height="11" forecolor="#000000" uuid="7362db41-08e9-4f62-9203-d13ab08bf978"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="96" y="36" width="72" height="11" uuid="d7bcdcfd-508c-4e5d-92fd-72fdd9cc70ea"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Date d'embauche : "]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="170" y="36" width="47" height="11" uuid="bf946bc8-0d80-42b8-8cf1-55b522e03a80"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{HIRED_DATE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="96" y="47" width="27" height="11" uuid="70c47254-a2d8-4788-86cd-31a48855e8d3"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Sex : "]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="123" y="47" width="12" height="11" uuid="d6c3600d-4d72-4b9d-8c5c-dd68ac30c9bb"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SEX}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="96" y="58" width="47" height="11" uuid="064198b0-c626-4a28-aee6-f4b0beac04f5"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Nationalité : "]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="143" y="58" width="100" height="11" uuid="0fdb21c5-8cea-4ec8-8840-0eab93e47559"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NATIONALITY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="96" y="73" width="150" height="11" forecolor="#FF0000" uuid="0fdb21c5-8cea-4ec8-8840-0eab93e47559"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{POSITION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="96" y="91" width="39" height="11" uuid="aab7c746-f3b5-4a9e-94f4-014aac42b2de"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Lomé, le "]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="158" y="47" width="79" height="11" uuid="1e21cc48-bd46-4ea4-9e46-1b7c7b44673a"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PHONE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="143" y="47" width="21" height="11" uuid="a7967c73-ca84-4de9-b177-42275d9c4f14"/>
+				<textElement textAlignment="Left">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Tél : "]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Transparent" x="0" y="143" width="242" height="10" forecolor="#FFFFFF" uuid="8d0e752a-3c5a-445b-87ac-6bf5fc10d94f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SLOGAN}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement stretchType="ContainerHeight" x="156" y="102" width="86" height="30" uuid="158854bc-f297-4cfd-8034-87db09fedad9"/>
+				<jr:Code128 xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" textPosition="bottom">
+					<jr:codeExpression><![CDATA[$F{MATRICULE}]]></jr:codeExpression>
+				</jr:Code128>
+			</componentElement>
+			<rectangle>
+				<reportElement x="90" y="0" width="153" height="12" backcolor="#003366" uuid="322312fd-7022-402a-94b2-6809567395d8"/>
+				<graphicElement>
+					<pen lineWidth="0.0" lineColor="rgba(0, 0, 0, 0.0)"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement positionType="Float" x="93" y="0" width="157" height="11" forecolor="#FFFFFF" uuid="d8abd290-652b-446f-bde0-f15f8f2d6440"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Carte professionnelle N° "+$F{MATRICULE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="d MMMM yyyy">
+				<reportElement x="132" y="91" width="100" height="11" uuid="9bd53503-e7f3-44df-903a-aab42e634ef3"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

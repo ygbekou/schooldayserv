@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sub" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c7c04c19-2cd2-433d-9322-83769909cddd">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<parameter name="cycleId" class="java.lang.Long"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT DISTINCT CONCAT_WS(' ', CY.NAME, SC.NAME) CYCLE FROM SCHOOLYEAR SC INNER JOIN ONLINE_REGISTRATION O
+ON (O.SCHOOLYEAR_ID = SC.SCHOOLYEAR_ID) INNER JOIN COLLEGE CO ON(O.COLLEGE_ID = CO.COLLEGE_ID)
+INNER JOIN CYCLE CY ON (CO.CYCLE_ID = CY.CYCLE_ID) 
+WHERE O.SCHOOLYEAR_ID =  $P{yearId}  AND CY.CYCLE_ID = $P{cycleId}]]>
+	</queryString>
+	<field name="CYCLE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CYCLE"/>
+	</field>
+	<pageHeader>
+		<band height="20">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField>
+				<reportElement x="-20" y="0" width="440" height="20" uuid="f87695d3-63a9-49b0-8071-c2c6546d95c2"/>
+				<textElement>
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CYCLE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+</jasperReport>

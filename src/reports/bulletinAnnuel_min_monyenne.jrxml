@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-07T00:24:01 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinAnnuel_myennes" pageWidth="802" pageHeight="555" orientation="Landscape" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="c91f38f6-1e96-4392-999d-6e9c2e699182">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT   CLASS_NAME MATRICULE,ROUND(MIN(MARK)*BAREM_PRIMAIRE/20.0,2) MAX_MARK, TM.NAME TERM, BULL.TERM_ID, SC.BAREM_PRIMAIRE
+FROM BULLETIN BULL, STUDENT ST, TERM TM, SCHOOL SC
+WHERE  BULL.STUDENT_ID = ST.STUDENT_ID
+AND TM.TERM_ID= BULL.TERM_ID 
+AND BULL.SCHOOLYEAR_ID= $P{yearId} 
+AND BULL.CLASS_NAME = $P{className}
+GROUP BY  TM.NAME, BULL.TERM_ID,CLASS_NAME, SC.BAREM_PRIMAIRE]]>
+	</queryString>
+	<field name="MATRICULE" class="java.lang.String"/>
+	<field name="MAX_MARK" class="java.lang.Double"/>
+	<field name="TERM" class="java.lang.String"/>
+	<field name="TERM_ID" class="java.lang.Integer"/>
+	<field name="BAREM_PRIMAIRE" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="15" splitType="Stretch">
+			<crosstab>
+				<reportElement mode="Transparent" x="0" y="0" width="802" height="15" uuid="9aea2b61-b062-4dd6-b29e-5dc0ceb65b7b"/>
+				<rowGroup name="MATRICULE" width="180">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{MATRICULE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="10" y="0" width="119" height="15" uuid="4052a13f-6cc0-4445-8320-1a4164f03696"/>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$R{minAvg}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<rowGroup name="BAREM_PRIMAIRE" width="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{BAREM_PRIMAIRE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents/>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="TERM" height="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{TERM}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="MAXAVGMeasure" class="java.lang.Double" calculation="Average">
+					<measureExpression><![CDATA[$F{MAX_MARK}]]></measureExpression>
+				</measure>
+				<crosstabCell width="58" height="15">
+					<cellContents>
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField pattern="">
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="58" height="15" uuid="4e7e6559-e0d8-4b0e-b418-505537cfe976"/>
+							<textElement verticalAlignment="Middle">
+								<font size="8" isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{MAXAVGMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell height="25" rowTotalGroup="MATRICULE">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="ad83ff8c-5276-4cda-b2d5-2e89d22048ca"/>
+							<textFieldExpression><![CDATA[$V{MAXAVGMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="50" columnTotalGroup="TERM">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="ea4d4c8c-5d1a-4468-8794-8fff6aa0a15f"/>
+							<textFieldExpression><![CDATA[$V{MAXAVGMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="MATRICULE" columnTotalGroup="TERM">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="57dcdc7f-b036-4fd1-9020-b4f45967f314"/>
+							<textFieldExpression><![CDATA[$V{MAXAVGMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="BAREM_PRIMAIRE">
+					<cellContents/>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="BAREM_PRIMAIRE" columnTotalGroup="TERM">
+					<cellContents/>
+				</crosstabCell>
+			</crosstab>
+		</band>
+	</summary>
+</jasperReport>

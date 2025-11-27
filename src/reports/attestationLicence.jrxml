@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="idCardStudent" pageWidth="612" pageHeight="792" columnWidth="612" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="a1ce2892-313d-4055-9251-ae90d8a70a19">
+	<property name="ireport.zoom" value="2.143588810000007"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<subDataset name="schoolInfo" uuid="3c0c9df0-2f9c-4552-9f65-5d75edc89849">
+		<queryString>
+			<![CDATA[SELECT  report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="USER_IMAGE_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivui\\src\\assets\\images\\user\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="matricule" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT SY.NAME SYEAR,   CONCAT_WS(' ',U.LAST_NAME,U.MIDDLE_NAME,U.FIRST_NAME) USER_NAME,  ST.MATRICULE,
+U.BIRTH_DATE, S.DIRECTOR, S.SLOGAN, L.NAME CLASS_NAME,U.PIC, U.PHONE,U.SEX SEX, U.CITY_OF_BIRTH,
+CONCAT_WS(' - ',  U1.FIRST_NAME , U1.PHONE) MOTHER,
+CONCAT_WS(' - ',  U2.FIRST_NAME , U2.PHONE) FATHER,
+CONCAT_WS(' / ',  U1.PHONE , U2.PHONE) PARENT_PHONE,
+S.NAME SCHOOL_NAME,SUBSTRING(CLG.NAME,9) COLLEGE_NAME, S.ADDRESS SADDRESS, S.PHONE SPHONE, CO.NATIONALITY,
+CASE WHEN U.SEX = 'M' THEN 'Monsieur'
+ELSE 'Mademoiselle'
+END AS SEX_DESCRIPTION
+FROM SCHOOL S, STUDENT ST  INNER JOIN SENROLLMENT SE ON (SE.STUDENT_ID=ST.STUDENT_ID)
+INNER JOIN SCHOOLYEAR SY ON (SY.SCHOOLYEAR_ID = SE.SCHOOLYEAR_ID)
+INNER JOIN CLASS C ON ( C.CLASS_ID = SE.CLASS_ID)
+INNER JOIN LEVELS L ON (L.LEVEL_ID = C.LEVEL_ID)
+INNER JOIN COLLEGE CLG ON (L.COLLEGE_ID = CLG.COLLEGE_ID)
+INNER JOIN USERS U ON (U.USER_ID = ST.USER_ID)
+LEFT OUTER JOIN USERS U1 ON (ST.MOTHER_ID = U1.USER_ID)
+LEFT OUTER JOIN USERS U2 ON (ST.FATHER_ID = U2.USER_ID)
+LEFT OUTER JOIN COUNTRY CO ON (CO.COUNTRY_ID = U.NATIONALITY)
+WHERE ST.MATRICULE=$P{matricule}
+AND SY.SCHOOLYEAR_ID =$P{yearId}]]>
+	</queryString>
+	<field name="SYEAR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SYEAR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="schoolyear"/>
+	</field>
+	<field name="USER_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="USER_NAME"/>
+	</field>
+	<field name="MATRICULE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MATRICULE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student"/>
+	</field>
+	<field name="BIRTH_DATE" class="java.sql.Timestamp">
+		<property name="com.jaspersoft.studio.field.label" value="BIRTH_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="DIRECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DIRECTOR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="SLOGAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SLOGAN"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="CLASS_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CLASS_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="levels"/>
+	</field>
+	<field name="PIC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PIC"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="PHONE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PHONE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="SEX" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SEX"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="CITY_OF_BIRTH" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CITY_OF_BIRTH"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="MOTHER" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MOTHER"/>
+	</field>
+	<field name="FATHER" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FATHER"/>
+	</field>
+	<field name="PARENT_PHONE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PARENT_PHONE"/>
+	</field>
+	<field name="SCHOOL_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SCHOOL_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="COLLEGE_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="COLLEGE_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="college"/>
+	</field>
+	<field name="SADDRESS" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SADDRESS"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="SPHONE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SPHONE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="NATIONALITY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="NATIONALITY"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="country"/>
+	</field>
+	<field name="SEX_DESCRIPTION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SEX_DESCRIPTION"/>
+	</field>
+	<group name="Groupe1"/>
+	<background>
+		<band splitType="Stretch">
+			<printWhenExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></printWhenExpression>
+			<image scaleImage="RealSize">
+				<reportElement x="190" y="230" width="189" height="181" uuid="55070d23-80d6-4400-b257-cbc42ec9510f"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<detail>
+		<band height="792">
+			<textField>
+				<reportElement x="300" y="620" width="167" height="20" uuid="23ed7fd4-546e-4dd8-8cc5-a0e4937b0d82">
+					<property name="com.jaspersoft.studio.unit.height" value="cm"/>
+				</reportElement>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DIRECTOR}]]></textFieldExpression>
+			</textField>
+			<textField pattern="d MMMM yyyy">
+				<reportElement x="380" y="510" width="210" height="20" uuid="0aa9babb-b3cf-45c8-bd25-5b9807a44562"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="-1" y="110" width="610" height="50" uuid="8e5a299a-39aa-4dd7-b6a4-6855dfafc041"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="24" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ATTESTATION]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-1" y="177" width="610" height="20" uuid="ac303134-f138-4002-b4c6-1854c9bd33da"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14"/>
+				</textElement>
+				<text><![CDATA[DE DIPLOME DE LICENCE ès SCIENCES DE L'INGENIEUR]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="190" y="197" width="221" height="3" backcolor="#0066FF" uuid="e30961df-b92b-4844-98cd-bf5bb7196efb"/>
+				<graphicElement>
+					<pen lineWidth="0.0" lineColor="rgba(0, 0, 0, 0.0)"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="78" y="207" width="501" height="20" uuid="f1865edc-cbb1-4462-b0c3-4901b7297b37"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Vu les délibérations du jury d'examen]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="78" y="237" width="500" height="20" uuid="7bd1dd54-7409-4ed3-bdc6-6f48e227009a"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[La Direction Générale de Ipnet Institute of Technology(IIT), atteste que :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="78" y="267" width="120" height="18" uuid="62c9cd41-f504-44c8-bd2c-53c8d562db14"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SEX_DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="150" y="267" width="380" height="18" uuid="7df794bd-4ee6-4f44-86b2-a01c66c9687d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{USER_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="78" y="297" width="49" height="18" uuid="283fc5cc-8330-4705-b123-0c1cfd46edf7"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Né(e) le]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="150" y="297" width="88" height="18" uuid="0e6958d6-d64f-4bb3-87ab-38b0373a80d8"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BIRTH_DATE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="204" y="297" width="12" height="16" uuid="825a7716-4da0-4942-8125-79a2941ce668"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[à]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="220" y="297" width="130" height="18" uuid="3523ddcf-bc11-407d-aeae-c68feb7a7a80"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CITY_OF_BIRTH}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="78" y="327" width="64" height="18" uuid="ec3f8267-66b5-48ff-a7d9-fbfb529f1cf6"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Nationalité :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="150" y="327" width="230" height="18" uuid="c62d12c9-edba-41c4-b861-c9507703f368"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NATIONALITY}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="78" y="357" width="67" height="18" uuid="5a903fcc-673b-480c-ad7f-adab297a0727"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[a  obtenu le]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="150" y="357" width="249" height="18" uuid="40d3e1e5-2745-4e2b-918d-04eb3325fd5a"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DIPLOME DE LICENCE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="78" y="387" width="57" height="18" uuid="a3efedf5-ec73-46df-8980-3f4f5cc83730"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Domaine :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="150" y="387" width="258" height="18" uuid="58cf8c1c-e6f5-47fa-ac9b-3369a3a7eda5"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sciences de l'Ingénieur]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="78" y="417" width="57" height="18" uuid="71c07781-4581-400b-9867-ae950bd1327b"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Mention :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="150" y="417" width="258" height="18" uuid="3bcfa759-1146-40c0-81ce-9676a99bc4f6"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Informatique et Télécommunication]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="78" y="447" width="64" height="18" uuid="a3898c65-ed05-4a42-a3cf-2ab95c90e5fe"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Spécialité :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="150" y="447" width="390" height="18" uuid="5b42c3aa-bba5-4063-95ff-e760eb4a2980"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLLEGE_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="78" y="477" width="114" height="18" uuid="a58befae-b92e-430c-8fe0-21d0729b398d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Année universitaire :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="204" y="477" width="390" height="18" uuid="212d4a64-5381-4579-8bdb-2e88541cba37"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SYEAR}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="300" y="510" width="100" height="20" uuid="885bc480-af29-4562-b8ad-bca1916b1ba0"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Fait à Lomé, le]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="530" width="290" height="20" uuid="2b692316-9961-424f-a46a-96ad16d1b64d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Le Directeur Général]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="83" y="660" width="114" height="20" isPrintWhenDetailOverflows="true" uuid="7743648b-51d6-430b-a04a-def264110db0"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[AVIS IMPORTANT :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="83" y="680" width="517" height="60" isPrintWhenDetailOverflows="true" uuid="50f2c76e-6d3d-431c-9e9f-fff23b7d448a"/>
+				<textElement>
+					<font size="12" isBold="false"/>
+				</textElement>
+				<text><![CDATA[La présente attestation ne peut être délivrée qu'en un seul exemplaire. Le candidat a la possibilité  d'en établir la copie ou la photocopie et la faire certifier conforme par le Maire ou le Commissaire de Police de sa résidence]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

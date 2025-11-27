@@ -1,0 +1,660 @@
+<?xml version="1.0" encoding="UTF-8"  ?>
+<!-- Created with iReport - A designer for JasperReports -->
+<!DOCTYPE jasperReport PUBLIC "//JasperReports//DTD Report Design//EN" "http://jasperreports.sourceforge.net/dtds/jasperreport.dtd">
+<jasperReport
+		 name="etatGlobalPaieExterne"
+		 columnCount="1"
+		 printOrder="Vertical"
+		 orientation="Landscape"
+		 pageWidth="842"
+		 pageHeight="595"
+		 columnWidth="782"
+		 columnSpacing="0"
+		 leftMargin="30"
+		 rightMargin="30"
+		 topMargin="20"
+		 bottomMargin="20"
+		 whenNoDataType="NoPages"
+		 isTitleNewPage="false"
+		 isSummaryNewPage="false">
+	<property name="ireport.scriptlethandling" value="0" />
+	<property name="ireport.encoding" value="UTF-8" />
+	<import value="java.util.*" />
+	<import value="net.sf.jasperreports.engine.*" />
+	<import value="net.sf.jasperreports.engine.data.*" />
+
+	<parameter name="monthId" isForPrompting="true" class="java.lang.Long"/>
+	<parameter name="yearId" isForPrompting="true" class="java.lang.Long"/>
+	<parameter name="SUBREPORT_DIR" isForPrompting="false" class="java.lang.String">
+		<defaultValueExpression ><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString><![CDATA[SELECT 
+T.LAST_NAME TEACHER_LAST_NAME, CONCAT_WS(' ', T.MIDDLE_NAME, T.FIRST_NAME) AS TEACHER_FIRST_NAME, 
+T.TEACHER_TYPE TEACHER_TYPE, T.LEVEL TEACHER_LEVEL, 
+IFNULL(HC. AMOUNT,0) TAUX_HORAIRE, 
+
+IFNULL(
+(SELECT SUM(CREDITS_TEACHER.NOMBRE_HEURES) FROM (SELECT IFNULL(CRS.CREDIT ,0) NOMBRE_HEURES, CRS.TEACHER_ID 
+FROM COURSE CRS 
+INNER JOIN SUBJECT SBJT ON (CRS.SUBJECT_ID = SBJT.SUBJECT_ID) 
+INNER JOIN TEACHER TCHR ON (CRS.TEACHER_ID = TCHR.TEACHER_ID) 
+WHERE CRS.SCHOOLYEAR_ID = $P{yearId} AND ($P{monthId} BETWEEN DATE_FORMAT(CRS.BEGIN_DATE, '%m') AND DATE_FORMAT(CRS.END_DATE, '%m')) 
+GROUP BY SBJT.SUBJECT_ID, CRS.TEACHER_ID) CREDITS_TEACHER WHERE CREDITS_TEACHER.TEACHER_ID = C.TEACHER_ID)
+, 0) AS NOMBRE_HEURES_PAR_SEMAINE, 
+
+IFNULL(PT.RATE,0) AS RETENUE,
+(SELECT NAME FROM MONTH WHERE MONTH_ID=$P{monthId}) AS MONTH_NAME,
+
+SUM(IFNULL((SELECT sum(THC.HOURS)
+FROM
+(SELECT tsdA.HOURS, tcher.TEACHER_ID, c.SUBJECT_ID, c.course_id, c.TERM_ID
+FROM TIME_SHEET_ENTRY_DETAIL tsdA 
+INNER JOIN TIME_SHEET_ENTRY tseA ON tsdA.TIME_SHEET_ENTRY_ID = tseA.TIME_SHEET_ENTRY_ID 
+inner join course c on tseA.course_id = c.course_id 
+INNER JOIN TERM TE ON (c.TERM_ID = TE.TERM_ID) 
+INNER JOIN TEACHER tcher ON tseA.TEACHER_ID = tcher.TEACHER_ID 
+where DATE_FORMAT(tsdA.TIME_SHEET_DATE, '%m')=$P{monthId} 
+and c.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY tsdA.CICO_ID) THC 
+WHERE THC.TEACHER_ID = T.TEACHER_ID AND THC.SUBJECT_ID=S.SUBJECT_ID and THC.course_id = C.COURSE_ID 
+and THC.TERM_ID = TE.TERM_ID) 
+, 0))  AS HOURS_TOTAL,
+
+SUM(IFNULL((SELECT sum(THC.HOURS)
+FROM
+(SELECT tsdA.HOURS, tcher.TEACHER_ID, c.SUBJECT_ID, c.course_id, c.TERM_ID
+FROM TIME_SHEET_ENTRY_DETAIL tsdA 
+INNER JOIN TIME_SHEET_ENTRY tseA ON tsdA.TIME_SHEET_ENTRY_ID = tseA.TIME_SHEET_ENTRY_ID 
+inner join course c on tseA.course_id = c.course_id 
+INNER JOIN TERM TE ON (c.TERM_ID = TE.TERM_ID) 
+INNER JOIN TEACHER tcher ON tseA.TEACHER_ID = tcher.TEACHER_ID 
+where DATE_FORMAT(tsdA.TIME_SHEET_DATE, '%m')=$P{monthId} 
+and c.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY tsdA.CICO_ID) THC 
+WHERE THC.TEACHER_ID = T.TEACHER_ID AND THC.SUBJECT_ID=S.SUBJECT_ID and THC.course_id = C.COURSE_ID 
+and THC.TERM_ID = TE.TERM_ID) 
+, 0)) * IFNULL(HC.AMOUNT,0) 
+AS AMOUNT
+,
+
+SY.NAME SCHOOLYEAR_NAME,
+
+TM.NAME TERM_NAME,
+
+CONCAT(lpad(FLOOR(
+SUM(IFNULL((SELECT sum(THC.HOURS)
+FROM
+(SELECT tsdA.HOURS, tcher.TEACHER_ID, c.SUBJECT_ID, c.course_id, c.TERM_ID
+FROM TIME_SHEET_ENTRY_DETAIL tsdA 
+INNER JOIN TIME_SHEET_ENTRY tseA ON tsdA.TIME_SHEET_ENTRY_ID = tseA.TIME_SHEET_ENTRY_ID 
+inner join course c on tseA.course_id = c.course_id 
+INNER JOIN TERM TE ON (c.TERM_ID = TE.TERM_ID) 
+INNER JOIN TEACHER tcher ON tseA.TEACHER_ID = tcher.TEACHER_ID 
+where DATE_FORMAT(tsdA.TIME_SHEET_DATE, '%m')=$P{monthId} 
+and c.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY tsdA.CICO_ID) THC 
+WHERE THC.TEACHER_ID = T.TEACHER_ID AND THC.SUBJECT_ID=S.SUBJECT_ID and THC.course_id = C.COURSE_ID 
+and THC.TERM_ID = TE.TERM_ID) 
+, 0))),2,'0'),'h ',lpad(MOD((
+SUM(IFNULL((SELECT sum(THC.HOURS)
+FROM
+(SELECT tsdA.HOURS, tcher.TEACHER_ID, c.SUBJECT_ID, c.course_id, c.TERM_ID
+FROM TIME_SHEET_ENTRY_DETAIL tsdA 
+INNER JOIN TIME_SHEET_ENTRY tseA ON tsdA.TIME_SHEET_ENTRY_ID = tseA.TIME_SHEET_ENTRY_ID 
+inner join course c on tseA.course_id = c.course_id 
+INNER JOIN TERM TE ON (c.TERM_ID = TE.TERM_ID) 
+INNER JOIN TEACHER tcher ON tseA.TEACHER_ID = tcher.TEACHER_ID 
+where DATE_FORMAT(tsdA.TIME_SHEET_DATE, '%m')=$P{monthId} 
+and c.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY tsdA.CICO_ID) THC 
+WHERE THC.TEACHER_ID = T.TEACHER_ID AND THC.SUBJECT_ID=S.SUBJECT_ID and THC.course_id = C.COURSE_ID 
+and THC.TERM_ID = TE.TERM_ID) 
+, 0))*60),60),2,'0'),'min') as hours_minutes 
+  
+FROM COURSE C 
+INNER JOIN TERM TM ON (C.TERM_ID = TM.TERM_ID) 
+INNER JOIN CLASS CL ON (C.CLASS_ID = CL.CLASS_ID) 
+INNER JOIN SUBJECT S ON (C.SUBJECT_ID = S.SUBJECT_ID) 
+INNER JOIN TEACHER T ON (C.TEACHER_ID = T.TEACHER_ID) 
+
+LEFT OUTER JOIN CONTRACT CT ON (CT.TEACHER_ID=T.TEACHER_ID) 
+LEFT OUTER JOIN person_type PT on PT.PERSON_TYPE_ID=CT.PERSON_TYPE_ID
+
+INNER JOIN SCHOOLYEAR SY ON (C.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID) 
+INNER JOIN TERM TE ON (C.TERM_ID = TE.TERM_ID) 
+
+LEFT OUTER JOIN HOURLY_COST HC ON (T.TEACHER_TYPE = HC.TEACHER_TYPE AND T.LEVEL = HC.LEVEL) 
+
+WHERE DATE_FORMAT(C.END_DATE, '%m')>=$P{monthId} AND (T.TEACHER_TYPE = "EXTERNE") 
+AND C.SCHOOLYEAR_ID=$P{yearId}  
+group by C.TEACHER_ID   
+ORDER BY TEACHER_LAST_NAME, TEACHER_FIRST_NAME;]]></queryString>
+
+	<field name="TEACHER_LAST_NAME" class="java.lang.String"/>
+	<field name="TEACHER_FIRST_NAME" class="java.lang.String"/>
+	<field name="TEACHER_TYPE" class="java.lang.String"/>
+	<field name="TEACHER_LEVEL" class="java.lang.String"/>
+	<field name="TAUX_HORAIRE" class="java.lang.Double"/>
+	<field name="NOMBRE_HEURES_PAR_SEMAINE" class="java.math.BigDecimal"/>
+	<field name="RETENUE" class="java.lang.Double"/>
+	<field name="MONTH_NAME" class="java.lang.String"/>
+	<field name="HOURS_TOTAL" class="java.lang.Double"/>
+	<field name="AMOUNT" class="java.lang.Double"/>
+	<field name="SCHOOLYEAR_NAME" class="java.lang.String"/>
+	<field name="TERM_NAME" class="java.lang.String"/>
+	<field name="hours_minutes" class="java.lang.String"/>
+
+	<variable name="name" class="java.lang.String" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[$F{TEACHER_LAST_NAME} + " " + $F{TEACHER_FIRST_NAME}]]></variableExpression>
+	</variable>
+	<variable name="retenueAmount" class="java.lang.Double" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[Double.valueOf($F{AMOUNT}.doubleValue()*$F{RETENUE}.doubleValue())]]></variableExpression>
+	</variable>
+	<variable name="total" class="java.lang.Double" resetType="Report" calculation="Nothing">
+		<variableExpression><![CDATA[Double.valueOf($F{AMOUNT}.doubleValue()-$V{retenueAmount}.doubleValue())]]></variableExpression>
+	</variable>
+	<variable name="sommeSousTotal" class="java.lang.Double" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$F{AMOUNT}]]></variableExpression>
+	</variable>
+	<variable name="sommeRetenue" class="java.lang.Double" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$V{retenueAmount}]]></variableExpression>
+	</variable>
+	<variable name="sommeTotal" class="java.lang.Double" resetType="Report" calculation="Sum">
+		<variableExpression><![CDATA[$V{total}]]></variableExpression>
+	</variable>
+		<background>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</background>
+		<title>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</title>
+		<pageHeader>
+			<band height="140"  isSplitAllowed="true" >
+				<image  evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="4"
+						y="3"
+						width="230"
+						height="52"
+						key="image-1"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<graphicElement stretchType="NoStretch"/>
+					<imageExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR}+"logo.png"]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement
+						x="2"
+						y="68"
+						width="782"
+						height="23"
+						forecolor="#FF0000"
+						key="staticText-11"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" pdfFontName="Helvetica-Bold" size="14" isBold="true" isUnderline="true"/>
+					</textElement>
+				<text><![CDATA[ETAT GLOBAL DE PAIE ENSEIGNANTS EXTERNES]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="2"
+						y="94"
+						width="156"
+						height="20"
+						key="staticText-12"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[ANNEE ACADEMIQUE :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="2"
+						y="118"
+						width="156"
+						height="20"
+						key="staticText-13"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" pdfFontName="Helvetica-Bold" size="12" isBold="true"/>
+					</textElement>
+				<text><![CDATA[MOIS :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="158"
+						y="94"
+						width="209"
+						height="20"
+						key="textField"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{SCHOOLYEAR_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="158"
+						y="118"
+						width="209"
+						height="20"
+						key="textField"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{MONTH_NAME}]]></textFieldExpression>
+				</textField>
+			</band>
+		</pageHeader>
+		<columnHeader>
+			<band height="47"  isSplitAllowed="true" >
+				<staticText>
+					<reportElement
+						x="0"
+						y="6"
+						width="36"
+						height="41"
+						key="staticText-1"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[N]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="36"
+						y="6"
+						width="152"
+						height="41"
+						key="staticText-2"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Nom et Prenom]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="247"
+						y="6"
+						width="68"
+						height="41"
+						key="staticText-3"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Nbre heure/sem]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="315"
+						y="6"
+						width="73"
+						height="41"
+						key="staticText-4"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Nbre heure totale]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="388"
+						y="6"
+						width="82"
+						height="41"
+						key="staticText-6"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Taux horaire]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="470"
+						y="6"
+						width="98"
+						height="41"
+						key="staticText-7"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Sous total]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="568"
+						y="6"
+						width="95"
+						height="41"
+						key="staticText-8"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Retenue]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="663"
+						y="6"
+						width="119"
+						height="41"
+						key="staticText-9"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Total]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="188"
+						y="6"
+						width="59"
+						height="41"
+						key="staticText-14"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font pdfFontName="Helvetica-Bold" size="11" isBold="true"/>
+					</textElement>
+				<text><![CDATA[Semestre]]></text>
+				</staticText>
+			</band>
+		</columnHeader>
+		<detail>
+			<band height="18"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="0"
+						y="0"
+						width="36"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="36"
+						y="0"
+						width="152"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$V{name}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="247"
+						y="0"
+						width="68"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.math.BigDecimal"><![CDATA[$F{NOMBRE_HEURES_PAR_SEMAINE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="315"
+						y="0"
+						width="73"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{hours_minutes}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="388"
+						y="0"
+						width="82"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$F{TAUX_HORAIRE}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="470"
+						y="0"
+						width="98"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$F{AMOUNT}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="568"
+						y="0"
+						width="95"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{retenueAmount}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="663"
+						y="0"
+						width="119"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{total}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="188"
+						y="0"
+						width="59"
+						height="18"
+						key="textField"
+						stretchType="RelativeToTallestObject"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA[$F{TERM_NAME}]]></textFieldExpression>
+				</textField>
+			</band>
+		</detail>
+		<columnFooter>
+			<band height="30"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="747"
+						y="12"
+						width="35"
+						height="18"
+						key="textField"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Right">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Integer"><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+			</band>
+		</columnFooter>
+		<pageFooter>
+			<band height="0"  isSplitAllowed="true" >
+			</band>
+		</pageFooter>
+		<summary>
+			<band height="202"  isSplitAllowed="true" >
+				<textField isStretchWithOverflow="false" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="470"
+						y="0"
+						width="98"
+						height="18"
+						key="textField"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{sommeSousTotal}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="663"
+						y="0"
+						width="119"
+						height="18"
+						key="textField"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{sommeTotal}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="#,##0" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="568"
+						y="0"
+						width="95"
+						height="18"
+						key="textField"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font/>
+					</textElement>
+				<textFieldExpression   class="java.lang.Double"><![CDATA[$V{sommeRetenue}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="0"
+						y="0"
+						width="470"
+						height="18"
+						key="staticText-10"/>
+					<box topBorder="Thin" topBorderColor="#000000" topPadding="2" leftBorder="Thin" leftBorderColor="#000000" leftPadding="2" rightBorder="Thin" rightBorderColor="#000000" rightPadding="2" bottomBorder="Thin" bottomBorderColor="#000000" bottomPadding="2"/>
+					<textElement textAlignment="Right">
+						<font pdfFontName="Helvetica-Bold" size="10" isBold="true"/>
+					</textElement>
+				<text><![CDATA[TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="67"
+						y="88"
+						width="262"
+						height="20"
+						key="staticText-19"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="12" isBold="false"/>
+					</textElement>
+				<text><![CDATA[Directeur des Etudes et de la Programation]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="386"
+						y="88"
+						width="170"
+						height="20"
+						key="staticText-20"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="12" isBold="false"/>
+					</textElement>
+				<text><![CDATA[Secrétaire Géneral]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="false" pattern="d MMMM yyyy" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="598"
+						y="58"
+						width="70"
+						height="20"
+						key="textField-3"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Right">
+						<font fontName="Trebuchet MS" size="12" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.lang.String"><![CDATA["Lomé, le "]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="false" pattern="dd/MM/yyyy" isBlankWhenNull="false" evaluationTime="Now" hyperlinkType="None"  hyperlinkTarget="Self" >
+					<reportElement
+						x="668"
+						y="58"
+						width="110"
+						height="20"
+						key="textField-4"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="12" isBold="false"/>
+					</textElement>
+				<textFieldExpression   class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement
+						x="617"
+						y="88"
+						width="178"
+						height="20"
+						key="staticText-21"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="12" isBold="false"/>
+					</textElement>
+				<text><![CDATA[Le Directeur Général]]></text>
+				</staticText>
+				<staticText>
+					<reportElement
+						x="613"
+						y="158"
+						width="178"
+						height="19"
+						key="staticText-22"/>
+					<box topBorder="None" topBorderColor="#000000" leftBorder="None" leftBorderColor="#000000" rightBorder="None" rightBorderColor="#000000" bottomBorder="None" bottomBorderColor="#000000"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="12" isBold="false"/>
+					</textElement>
+				<text><![CDATA[Pawou P. BATANA]]></text>
+				</staticText>
+			</band>
+		</summary>
+</jasperReport>

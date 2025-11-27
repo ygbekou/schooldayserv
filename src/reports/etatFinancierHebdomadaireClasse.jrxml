@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="etatFinancierHebdomadaireClasse" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="2e381a0c-a666-4aa0-b673-6e3607864f93">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter (2)"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="dateDebut" class="java.lang.String"/>
+	<parameter name="dateFin" class="java.lang.String"/>
+	<parameter name="className" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT P.PAYMENT_ID PAYMENT_ID, ST.STUDENT_ID, C.CLASS_ID, C.NAME CLASS_NAME, 
+ CONCAT_WS(' ', ST.LAST_NAME, ST.MIDDLE_NAME, ST.FIRST_NAME) STUDENT_NAME, 
+ P.AMOUNT AMOUNT_PAID, TT.NAME TUITION_NAME, DATE_FORMAT(P.PAYMENT_DATE, '%d/%m/%Y') PAYMENT_DATE,  
+ CASE WHEN P.BANK_PAYMENT_DATE IS NULL THEN '-' ELSE DATE_FORMAT(P.BANK_PAYMENT_DATE, '%d/%m/%Y') END BANK_PAYMENT_DATE,
+ CASE WHEN P.SLIP_NUMBER IS NULL THEN '-' ELSE P.SLIP_NUMBER END SLIP_NUMBER, 
+ CONCAT_WS('', 'IIT-REC', UNIX_TIMESTAMP(current_timestamp())) NUM_RAPPORT, 
+ CASE (EXISTS (SELECT * FROM PAYMENT_COMMITMENT PCMT WHERE PCMT.STUDENT_TUITION_ID = STT.STUDENT_TUITION_ID)) 
+ WHEN 0 THEN 'NON' WHEN 1 THEN 'OUI' END ENGAGEMENT,
+ CASE WHEN B.NAME IS NULL THEN '-' ELSE B.NAME END BANK_NAME
+ FROM PAYMENT P 
+ LEFT OUTER JOIN BANK B ON (P.BANK_ID = B.BANK_ID)
+ INNER JOIN STUDENT_TUITION STT ON (P.STUDENT_TUITION_ID = STT.STUDENT_TUITION_ID)
+ INNER JOIN STUDENT ST ON (STT.STUDENT_ID = ST.STUDENT_ID)
+ INNER JOIN (SELECT MAX(ENROLLMENT_ID) LAST_ENROLLMENT_ID, STUDENT_ID FROM SENROLLMENT GROUP BY STUDENT_ID) STE ON (ST.STUDENT_ID = STE.STUDENT_ID)
+ INNER JOIN SENROLLMENT LSTE ON (STE.LAST_ENROLLMENT_ID = LSTE.ENROLLMENT_ID)
+ INNER JOIN CLASS C ON (LSTE.CLASS_ID = C.CLASS_ID AND C.NAME=$P{className})
+ INNER JOIN TUITION T ON (STT.TUITION_ID = T.TUITION_ID)
+ INNER JOIN TUITION_TYPE TT ON (T.TUITION_TYPE_ID = TT.TUITION_TYPE_ID)
+ WHERE PAYMENT_DATE BETWEEN $P{dateDebut} AND $P{dateFin} AND P.AMOUNT != 0 /* DON'T want the rebate insert */
+ ORDER BY  CLASS_NAME, PAYMENT_DATE, STUDENT_NAME]]>
+	</queryString>
+	<field name="STUDENT_NAME" class="java.lang.String"/>
+	<field name="TUITION_NAME" class="java.lang.String"/>
+	<field name="AMOUNT_PAID" class="java.lang.Long"/>
+	<field name="PAYMENT_DATE" class="java.lang.String"/>
+	<field name="BANK_PAYMENT_DATE" class="java.lang.String"/>
+	<field name="BANK_NAME" class="java.lang.String"/>
+	<field name="SLIP_NUMBER" class="java.lang.String"/>
+	<field name="CLASS_NAME" class="java.lang.String"/>
+	<field name="NUM_RAPPORT" class="java.lang.String"/>
+	<variable name="AMOUNT_PAID1" class="java.lang.Integer" resetType="Group" resetGroup="Groupe1" calculation="Count">
+		<variableExpression><![CDATA[$F{AMOUNT_PAID}]]></variableExpression>
+	</variable>
+	<variable name="AMOUNT_PAID2" class="java.lang.Long" resetType="Group" resetGroup="Groupe1" calculation="Sum">
+		<variableExpression><![CDATA[$F{AMOUNT_PAID}]]></variableExpression>
+	</variable>
+	<group name="Groupe1">
+		<groupHeader>
+			<band height="164">
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="0" y="130" width="180" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="0a98790d-efa6-45ee-a2ce-b42f4eba9b6b"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[CLIENT / ETUDIANT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="180" y="130" width="160" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="e345759a-5ca2-43d9-8fb7-3f024465bb3d"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[TRANCHE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="340" y="130" width="100" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="5de1e281-015c-4e55-a365-ffbb903876de"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[MONTANT]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="440" y="130" width="80" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="83ca1de1-4654-493e-a30c-d7cad14e6c8b"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[DATE SAISIE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="690" y="130" width="110" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="5f7d74c9-1e2e-4ac6-8289-35494c2d4374"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[BANQUE DEST.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="600" y="130" width="90" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="96d00dd7-f9f0-4200-a547-591996db8009"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[BORD. DE VERS.]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="120" y="99" width="370" height="20" forecolor="#FF0000" uuid="930f293d-05ab-4d2e-b117-17cbaa4d6a85"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CLASS_NAME}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="145" y="37" width="74" height="21" forecolor="#FF0000" uuid="2343acfe-2cb2-41c5-baae-6d5f8260197a"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{dateDebut}.substring( 8, 10 ).concat("/").concat($P{dateDebut}.substring( 5, 7 )).concat("/").concat($P{dateDebut}.substring( 0, 4 ))]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="221" y="37" width="20" height="19" forecolor="#FF0000" uuid="e947c88b-f1b7-48cd-ab97-0cbb44a53e2d"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[au]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="254" y="37" width="100" height="19" forecolor="#FF0000" uuid="4a8f5623-8245-4758-924d-6041fafdfbda"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{dateFin}.substring( 8, 10 ).concat("/").concat($P{dateFin}.substring( 5, 7 )).concat("/").concat($P{dateFin}.substring( 0, 4 ))]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="0" y="99" width="100" height="20" uuid="d2ffd83d-29e3-4716-a0e4-a04d429ecd42"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Filière : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="0" y="37" width="100" height="20" uuid="563dc8ec-1f57-4235-866a-d30a4101762f"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Période : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="0" y="69" width="100" height="20" uuid="1b25f6ac-fc7b-4508-a92e-36861d911c1a"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["N° Rapport : "]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="120" y="37" width="20" height="21" forecolor="#FF0000" uuid="79224e56-ab43-49f6-9ad0-1ad4833cd5ae"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Du]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="180" y="2" width="400" height="30" uuid="46616151-cb36-4d42-b071-1f24ba49e045"/>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["COMPTE RENDU DU RECOUVREMENT IIT"]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement positionType="Float" mode="Transparent" x="260" y="17" width="240" height="1" uuid="275a1ae0-23ae-49a2-8444-7e776327a018"/>
+					<graphicElement>
+						<pen lineWidth="2.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField>
+					<reportElement x="120" y="69" width="170" height="20" forecolor="#FF0000" uuid="197afc27-6f6f-46f4-8396-d862c3aec912"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{NUM_RAPPORT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="520" y="130" width="80" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="1279f710-6d8a-474e-8729-e38763650c27"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[DATE VERS.]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="143">
+				<staticText>
+					<reportElement x="652" y="40" width="49" height="15" uuid="fb4ccae1-810b-4995-9fad-e822f6669e9a"/>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Lomé, le]]></text>
+				</staticText>
+				<textField pattern="d MMMM yyyy">
+					<reportElement x="701" y="40" width="109" height="15" uuid="cef27c98-a6c6-45f8-b073-7ec13a95c344"/>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="651" y="60" width="150" height="15" uuid="31fde26f-a825-46d1-83a4-d6db4d59053b"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Le Directeur Général]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="651" y="111" width="150" height="19" uuid="413d252c-6722-4230-a0f3-b5052c3a1051"/>
+					<textElement>
+						<font size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Pawou P. BATANA]]></text>
+				</staticText>
+				<textField>
+					<reportElement positionType="FixRelativeToBottom" x="464" y="60" width="150" height="15" uuid="b64c8f1d-c3c5-49b6-b1e7-2d3f1540959a"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["SG"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="235" y="60" width="145" height="15" uuid="8c477fc6-8f6d-4722-a122-9729ef7130aa"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["DCMC"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1" y="60" width="160" height="15" uuid="f4bc68db-d6db-49c7-9149-3bab8babe4c7"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["CSR"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="340" height="30" backcolor="#F0F0F0" uuid="37680889-86b1-4783-8ff3-b91cefc775cf"/>
+					<box topPadding="9">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["TOTAL"]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0 F CFA">
+					<reportElement mode="Opaque" x="340" y="0" width="100" height="30" backcolor="#F0F0F0" uuid="ad754a50-8f53-4ecf-9553-84fc963adbb7"/>
+					<box topPadding="9">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{AMOUNT_PAID2}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="74" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="799" height="71" uuid="43b65e87-b467-4ac4-b178-b747fbb4346b"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeader.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="3" splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="180" height="32" uuid="d221e470-a2a3-45c7-a451-ef8676269ae4"/>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{STUDENT_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="180" y="0" width="160" height="32" uuid="c359cdcd-5950-4620-b7e3-548f83ea7af7">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c8656b34-77c3-4bc5-8ae0-308c0665d1c7"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{TUITION_NAME}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 F CFA">
+				<reportElement x="340" y="0" width="100" height="32" uuid="3ee4aed3-b40f-4a93-a783-83932b9f72fc">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="cc6ebb84-cf6f-4cf6-88e6-c0548f658284"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{AMOUNT_PAID}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="440" y="0" width="80" height="32" uuid="b1fa5391-754d-4a83-95e5-147e610b6832">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e039613c-1c5f-4031-ba61-130874dbfb4b"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{PAYMENT_DATE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="690" y="0" width="110" height="32" uuid="a0a5b185-1810-4e1b-807d-56431014a55e">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2cf94dce-e012-45b1-90e7-91ff6471fb6b"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{BANK_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="600" y="0" width="90" height="32" uuid="fb3d4225-cddf-487e-9d63-3cdcf6296374">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="3d6a5386-86f7-44ed-94a4-31385fd67d0f"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{SLIP_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="520" y="0" width="80" height="32" uuid="f31f4810-8326-4793-82e0-abcdd523a040">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e039613c-1c5f-4031-ba61-130874dbfb4b"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{BANK_PAYMENT_DATE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="10" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="30" splitType="Stretch">
+			<textField>
+				<reportElement x="600" y="10" width="180" height="16" uuid="af7eaeb5-daa2-4b15-923f-816cdbe1a774"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="12" splitType="Stretch"/>
+	</summary>
+</jasperReport>

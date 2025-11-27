@@ -1,0 +1,467 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="absencePersonnelDay" pageWidth="595" pageHeight="842" whenNoDataType="NoPages" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20" uuid="b7513c71-5dfa-41dd-a9d2-f3c54a28c416">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNETUNIV"/>
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dateDebut" class="java.lang.String"/>
+	<parameter name="dateFin" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[WITH RECURSIVE DATES AS (
+    SELECT DATE(STR_TO_DATE($P{dateDebut}, '%Y-%m-%dT%T.%fZ')) AS JOUR
+        UNION ALL
+        SELECT JOUR + INTERVAL 1 DAY
+        FROM DATES
+        WHERE JOUR + INTERVAL 1 DAY <= DATE(STR_TO_DATE($P{dateFin}, '%Y-%m-%dT%T.%fZ'))
+),
+DAILY_DATA AS (
+    SELECT DISTINCT
+        U.LAST_NAME AS NOM,
+        U.FIRST_NAME AS PRENOM,
+        U.USER_ID AS USER_ID,
+        DATE_FORMAT(D.JOUR, '%Y-%m-%d') AS DATE_DU_JOUR,
+
+        IFNULL(DATE_FORMAT(C.CI, '%H:%i:%s'), '--') AS HEURE_ARRIVEE,
+        IFNULL(DATE_FORMAT(C.CO, '%H:%i:%s'), '--') AS HEURE_DEPART,
+
+        -- Retard
+        CASE 
+            WHEN C.CI IS NULL THEN '--'
+            WHEN TIME(C.CI) <= '17:30:00' AND TIME(C.CI) > '07:00:00' THEN 
+                TIME_FORMAT(TIMEDIFF(TIME(C.CI), '07:00:00'), '%H:%i:%s')
+            ELSE '00:00:00'
+        END AS NOMBRE_HEURE_RETARD,
+
+        -- Présence normale (hors pause)
+        CASE 
+            WHEN C.CI IS NULL OR C.CO IS NULL THEN '--'
+            WHEN TIME(C.CI) >= '17:30:01' THEN '00:00:00'
+            ELSE TIME_FORMAT(SEC_TO_TIME(
+                GREATEST(
+                    TIME_TO_SEC(TIMEDIFF(
+                        LEAST(TIME(C.CO), '12:00:00'), 
+                        GREATEST(TIME(C.CI), '07:00:00')
+                    )), 0
+                ) +
+                GREATEST(
+                    TIME_TO_SEC(TIMEDIFF(
+                        LEAST(TIME(C.CO), '17:30:00'), 
+                        GREATEST(TIME(C.CI), '14:30:00')
+                    )), 0
+                )
+            ), '%H:%i:%s')
+        END AS NOMBRE_HEURE_PRESENCE,
+
+        -- Heures supplémentaires
+        CASE 
+            WHEN C.CO IS NULL THEN '--'
+            WHEN TIME(C.CI) >= '17:30:00' THEN 
+                TIME_FORMAT(TIMEDIFF(TIME(C.CO), TIME(C.CI)), '%H:%i:%s')
+            WHEN TIME(C.CO) > '17:30:00' THEN 
+                TIME_FORMAT(TIMEDIFF(TIME(C.CO), '17:30:00'), '%H:%i:%s')
+            ELSE '00:00:00'
+        END AS NOMBRE_HEURE_SUPPLEMENTAIRE,
+
+        -- Retard en secondes
+        CASE 
+            WHEN C.CI IS NULL THEN 0
+            WHEN TIME(C.CI) <= '17:30:00' AND TIME(C.CI) > '07:00:00' THEN 
+                TIME_TO_SEC(TIMEDIFF(TIME(C.CI), '07:00:00'))
+            ELSE 0
+        END AS RETARD_SECONDS,
+
+        -- Présence normale en secondes
+        CASE 
+            WHEN C.CI IS NULL OR C.CO IS NULL THEN 0
+            WHEN TIME(C.CI) >= '17:30:01' THEN 0
+            ELSE 
+                GREATEST(
+                    TIME_TO_SEC(TIMEDIFF(
+                        LEAST(TIME(C.CO), '12:00:00'), 
+                        GREATEST(TIME(C.CI), '07:00:00')
+                    )), 0
+                ) +
+                GREATEST(
+                    TIME_TO_SEC(TIMEDIFF(
+                        LEAST(TIME(C.CO), '17:30:00'), 
+                        GREATEST(TIME(C.CI), '14:30:00')
+                    )), 0
+                )
+        END AS PRESENCE_SECONDS,
+
+        -- Heures supplémentaires en secondes
+        CASE 
+            WHEN C.CO IS NULL THEN 0
+            WHEN TIME(C.CI) >= '17:30:00' THEN 
+                TIME_TO_SEC(TIMEDIFF(TIME(C.CO), TIME(C.CI)))
+            WHEN TIME(C.CO) > '17:30:00' THEN 
+                TIME_TO_SEC(TIMEDIFF(TIME(C.CO), '17:30:00'))
+            ELSE 0
+        END AS SUPP_SECONDS
+
+    FROM 
+        DATES D
+    CROSS JOIN USERS U
+    INNER JOIN EMPLOYEE E ON E.USER_ID = U.USER_ID
+    LEFT JOIN CICO C 
+        ON C.USER_ID = U.USER_ID 
+        AND DATE(C.CI) = D.JOUR
+        AND DAYOFWEEK(C.CI) BETWEEN 2 AND 7
+
+    WHERE 
+        U.STATUS = 1 
+        AND U.ROLE != 3
+        AND E.EMPLOYEE_TYPE IN ('INTERNE', 'PERSONNEL')
+        AND DAYOFWEEK(D.JOUR) BETWEEN 2 AND 7
+
+    GROUP BY 
+        U.USER_ID, U.LAST_NAME, U.FIRST_NAME, D.JOUR,
+        DATE_FORMAT(D.JOUR, '%Y-%m-%d'),
+        DATE_FORMAT(C.CI, '%H:%i:%s'),
+        DATE_FORMAT(C.CO, '%H:%i:%s'),
+        C.CI, C.CO
+)
+
+SELECT 
+    NOM, PRENOM, USER_ID, DATE_DU_JOUR, 
+    HEURE_ARRIVEE, HEURE_DEPART,
+    NOMBRE_HEURE_RETARD, 
+    NOMBRE_HEURE_PRESENCE, 
+    NOMBRE_HEURE_SUPPLEMENTAIRE,
+    RETARD_SECONDS, PRESENCE_SECONDS, SUPP_SECONDS,
+
+    -- Totaux par utilisateur
+    TIME_FORMAT(SEC_TO_TIME(SUM(RETARD_SECONDS) OVER (PARTITION BY USER_ID)), '%H:%i:%s') AS TOTAL_RETARD,
+    TIME_FORMAT(SEC_TO_TIME(SUM(PRESENCE_SECONDS) OVER (PARTITION BY USER_ID)), '%H:%i:%s') AS TOTAL_PRESENCE,
+    TIME_FORMAT(SEC_TO_TIME(SUM(SUPP_SECONDS) OVER (PARTITION BY USER_ID)), '%H:%i:%s') AS TOTAL_SUPP
+
+FROM DAILY_DATA
+ORDER BY NOM, PRENOM, DATE_DU_JOUR;]]>
+	</queryString>
+	<field name="NOM" class="java.lang.String"/>
+	<field name="PRENOM" class="java.lang.String"/>
+	<field name="DATE_DU_JOUR" class="java.lang.String"/>
+	<field name="HEURE_ARRIVEE" class="java.lang.String"/>
+	<field name="HEURE_DEPART" class="java.lang.String"/>
+	<field name="NOMBRE_HEURE_RETARD" class="java.lang.String"/>
+	<field name="NOMBRE_HEURE_PRESENCE" class="java.lang.String"/>
+	<field name="NOMBRE_HEURE_SUPPLEMENTAIRE" class="java.lang.String"/>
+	<field name="TOTAL_RETARD" class="java.lang.String"/>
+	<field name="TOTAL_PRESENCE" class="java.lang.String"/>
+	<field name="TOTAL_SUPP" class="java.lang.String"/>
+	<field name="USER_ID" class="java.lang.String"/>
+	<group name="groupe_user">
+		<groupExpression><![CDATA[$F{USER_ID}]]></groupExpression>
+		<groupHeader>
+			<band height="119" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText-1" x="0" y="4" width="535" height="30" forecolor="#FF3300" uuid="7f54a0fd-e2cb-4d80-add3-6e2e8a268928"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true" isUnderline="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[RELEVÉ DÉTAILLÉ DES TEMPS DE TRAVAIL PAR PERSONNEL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-2" x="2" y="50" width="103" height="20" uuid="80d8ce8e-03fa-4135-b0b5-282bb5235634"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[NOM :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-3" x="2" y="74" width="103" height="20" uuid="027a2e5d-94ae-4262-b356-c0b024996bcd"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[PRENOM(S) :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-1" x="118" y="50" width="183" height="20" uuid="45487bf2-4e73-48cf-9f51-aec6b05d63fe"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{NOM}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-2" x="118" y="74" width="183" height="20" uuid="3031fab1-b061-455a-9903-6c60cd16f253"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{PRENOM}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-13" x="295" y="70" width="70" height="20" uuid="8d514510-2185-476f-86c1-9804cdece023"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[PERIODE :]]></text>
+				</staticText>
+				<textField pattern="MMM" isBlankWhenNull="false">
+					<reportElement key="textField" x="360" y="70" width="164" height="20" uuid="54bc1b2a-dc66-4c32-86f0-bf0dfe78155c"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="false" isItalic="false" pdfFontName="Helvetica"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Du " + $P{dateDebut}.substring( 8,10) + "/" + $P{dateDebut}.substring( 5,7) +"/" + $P{dateDebut}.substring( 0,4) + " au " + $P{dateFin}.substring( 8,10) + "/" + $P{dateFin}.substring( 5,7) +"/" + $P{dateFin}.substring( 0,4)]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-5" mode="Opaque" x="10" y="99" width="94" height="20" backcolor="#DBD9D9" uuid="893ceb4a-7bcc-4839-ad00-ca7819e8846d"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-9" mode="Opaque" x="340" y="99" width="90" height="20" backcolor="#DBD9D9" uuid="cbfbf839-e2bd-41d3-b885-3038357b26cf"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Présence]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" mode="Opaque" x="430" y="99" width="94" height="20" backcolor="#DBD9D9" uuid="ac558122-ab75-4ecd-871a-77fd738988d2"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[H. Supp.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" mode="Opaque" x="264" y="99" width="76" height="20" backcolor="#DBD9D9" uuid="678d9586-133b-4fe7-a76b-d1d267e769fc"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Retard]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-7" mode="Opaque" x="184" y="99" width="80" height="20" backcolor="#DBD9D9" uuid="45e12f9e-d46a-4be7-88ee-8b9800c30133"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Dépard]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-6" mode="Opaque" x="104" y="99" width="80" height="20" backcolor="#DBD9D9" uuid="7986e042-733c-4a06-9bad-f82ec3ce8584"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Arrivé]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="40" splitType="Stretch">
+				<break>
+					<reportElement key="element-1" x="0" y="39" width="533" height="1" uuid="2b90c08c-21f8-4729-a299-4c55114475ca"/>
+				</break>
+				<textField>
+					<reportElement x="264" y="10" width="76" height="20" uuid="2126e15d-9fca-4c4a-881f-40f66f7d0360"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TOTAL_RETARD}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="340" y="10" width="90" height="20" uuid="2e1c39bf-755e-4917-9659-f7005cd4f9ab"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TOTAL_PRESENCE}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="430" y="10" width="94" height="20" uuid="73a66391-54e6-4cb1-aa76-ef5a9fcc6cd2"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TOTAL_SUPP}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Opaque" x="10" y="10" width="100" height="20" backcolor="#DBDBDB" uuid="92c9e779-7d5f-4c6e-924a-d311e9cd6238"/>
+					<box>
+						<pen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[TOTAL :]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="75" splitType="Stretch">
+			<image>
+				<reportElement key="image-1" x="0" y="0" width="230" height="72" uuid="c6d588e6-16bc-42af-af72-37fccd9fb868"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR}+"logo.png"]]></imageExpression>
+			</image>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="18" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="10" y="0" width="94" height="18" uuid="282fe9d9-8546-418b-afb9-65382616b023"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.SimpleDateFormat("dd-MM-yyyy").format(new java.text.SimpleDateFormat("yyyy-MM-dd").parse($F{DATE_DU_JOUR}))]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="104" y="0" width="80" height="18" uuid="49d6856e-5c9f-4fb0-b86c-7c2f96c8cdc6"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{HEURE_ARRIVEE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="184" y="0" width="80" height="18" uuid="a96adf76-56b1-4f39-904e-d158c282af02"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{HEURE_DEPART}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="264" y="0" width="76" height="18" uuid="1eb9c05b-8863-44c0-aa02-df0cedf68183"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_HEURE_RETARD}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="340" y="0" width="90" height="18" isPrintWhenDetailOverflows="true" uuid="f29db8e4-98df-4c1f-a3d3-ce147e359b3f"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_HEURE_PRESENCE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="430" y="0" width="94" height="18" uuid="1c8b37bc-16a4-4734-a915-8e9b0a4d10a9"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NOMBRE_HEURE_SUPPLEMENTAIRE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="60" splitType="Stretch">
+			<textField>
+				<reportElement x="464" y="29" width="67" height="24" uuid="e2874f69-4e84-4afa-90e4-96bb50ee443b"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

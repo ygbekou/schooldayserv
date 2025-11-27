@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-01-21T05:26:06 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinSequenciel_rangMention" pageWidth="592" pageHeight="220" columnWidth="592" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true" uuid="401238ff-22af-4e83-bd44-ebc468704625">
+	<property name="ireport.zoom" value="4.177248169415657"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<parameter name="courseId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="totalEntree" class="java.math.BigDecimal"/>
+	<queryString>
+		<![CDATA[SELECT  EXPT.NAME , AMOUNT, COMMENT FROM EXPENSE EXP, EXPENSE_TYPE EXPT 
+WHERE EXP.EXPENSE_TYPE_ID=EXPT.EXPENSE_TYPE_ID 
+AND COURSE_ID=$P{courseId}]]>
+	</queryString>
+	<field name="NAME" class="java.lang.String"/>
+	<field name="AMOUNT" class="java.math.BigDecimal"/>
+	<field name="COMMENT" class="java.lang.String"/>
+	<variable name="TOTAL" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{AMOUNT}]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="40">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<staticText>
+				<reportElement x="230" y="25" width="90" height="15" uuid="26ab8557-61b0-4205-af04-30db01b98837"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Montant]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="25" width="230" height="15" uuid="76f94fe5-4318-42e1-a62c-6b5e7d8e4034"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Type de frais]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="320" y="25" width="250" height="15" uuid="15cd03f4-c100-4aa8-8b0f-99511f05ebb7"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Commentaires]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="180" height="24" backcolor="#CCCCCC" uuid="27232b43-54b1-4aa4-8a18-bd19aeed74d2"/>
+				<box leftPadding="1"/>
+				<textElement verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DEPENSES]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="230" height="15" uuid="b09d2d83-e317-4527-9579-ff80aef4403d">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0 CFA" isBlankWhenNull="true">
+				<reportElement x="230" y="0" width="90" height="15" uuid="d97fe8e2-b192-45f4-887b-f884a3557ca0"/>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{AMOUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToBandHeight" x="320" y="0" width="250" height="15" uuid="2e608820-cdff-4542-9171-477e45a2a9dd"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{COMMENT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="149">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField pattern="#,##0 CFA">
+				<reportElement mode="Opaque" x="230" y="0" width="90" height="15" forecolor="#0000FF" backcolor="#CCCCCC" uuid="c65d53f3-026d-4074-b7f1-2286e0b90e29">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="1" rightPadding="1">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOTAL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="30" width="320" height="20" uuid="db69d759-e357-4e07-92fe-13b2d8e607ac"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Arretée la présente fiche d’ouverture de session a la somme de:]]></text>
+			</staticText>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="320" y="30" width="170" height="20" forecolor="#FF0000" uuid="5c9f43e2-a55c-41c7-9151-3dce30423352"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{totalEntree}.doubleValue()-$V{TOTAL}.doubleValue()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="55" width="140" height="30" uuid="ffb2a448-4df3-4314-8c69-7ee072d16c76"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[La Responsable Marketing et Communication]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="180" y="56" width="140" height="30" uuid="9adbe55d-d532-4952-912a-eb52aeeb15e9"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Le Directeur des formations]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="56" width="100" height="30" uuid="8ba469fe-3e7f-4f09-9622-9e36ea9d4528"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Directeur Général]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="340" y="55" width="130" height="30" uuid="ba745456-e562-457d-af0d-94ea5ab85a73"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Le Directeur Administratif et Financier ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="116" width="140" height="30" uuid="63718f40-fe38-47ee-a1b7-5128d907bc87"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Ablavi D. TOULASSI-DJINAN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="180" y="117" width="140" height="30" uuid="f78cc80e-04c8-4d92-85ea-ef3753c99948"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Paul SEDRO ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="340" y="117" width="130" height="30" uuid="e257801b-04ac-4a45-aa31-3c31170f4f9a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Bergess ABBY N’DJELE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="480" y="117" width="100" height="30" uuid="0ff60ff0-9715-4d15-a464-263526c16212"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Pawou P. BATANA]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

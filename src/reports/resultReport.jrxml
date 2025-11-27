@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Etat Financier Classe" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="89c71c11-b026-41fe-89fe-907dce50560d">
+	<property name="ireport.zoom" value="0.8264462809917424"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="208"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="16237684-57ae-4d6d-830e-889f7bbde1c1">
+		<queryString>
+			<![CDATA[SELECT  report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="userId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dateDebut" class="java.util.Date"/>
+	<parameter name="dateFin" class="java.util.Date"/>
+	<queryString>
+		<![CDATA[SELECT SUM(COST_TTC) SM, DESCRIPTION, REFERENCE, COST_TTC,CONCAT_WS(' ',U.LAST_NAME, U.FIRST_NAME)
+ CNAME , CONCAT_WS(' ',V.LAST_NAME, V.FIRST_NAME) VNAME
+FROM INVOICE I INNER JOIN USERS U ON(I.USER_ID = U.USER_ID)
+INNER JOIN USERS V ON (I.VENDEUR = V.USER_ID) WHERE I.VENDEUR =  $P{userId} 
+AND I.INVOICE_DATE BETWEEN $P{dateDebut} AND $P{dateFin} 
+GROUP BY DESCRIPTION, REFERENCE , COST_TTC,CONCAT_WS(' ',U.LAST_NAME, U.FIRST_NAME)  , CONCAT_WS(' ',V.LAST_NAME, V.FIRST_NAME) 
+UNION ALL
+SELECT SUM(COST_TTC) SM, DESCRIPTION, REFERENCE, COST_TTC, C.NAME, CONCAT_WS(' ',V.LAST_NAME, V.FIRST_NAME) VNAME
+FROM INVOICE I INNER JOIN COMPANY C ON(I.COMPANY_ID = C.COMPANY_ID) 
+INNER JOIN USERS V ON (I.VENDEUR = V.USER_ID)WHERE I.VENDEUR =  $P{userId} 
+AND I.INVOICE_DATE BETWEEN $P{dateDebut} AND $P{dateFin} 
+GROUP BY DESCRIPTION, REFERENCE , COST_TTC,C.NAME , CONCAT_WS(' ',V.LAST_NAME, V.FIRST_NAME)]]>
+	</queryString>
+	<field name="SM" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="SM"/>
+	</field>
+	<field name="DESCRIPTION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DESCRIPTION"/>
+	</field>
+	<field name="REFERENCE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="REFERENCE"/>
+	</field>
+	<field name="COST_TTC" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="COST_TTC"/>
+	</field>
+	<field name="CNAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CNAME"/>
+	</field>
+	<field name="VNAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="VNAME"/>
+	</field>
+	<sortField name="DESCRIPTION"/>
+	<group name="Parent" isStartNewPage="true" isResetPageNumber="true">
+		<groupHeader>
+			<band height="87">
+				<staticText>
+					<reportElement x="16" y="1" width="553" height="15" uuid="a3ffd34c-8986-4ec3-90e8-553482c4b2d8"/>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[RAPPORT DE RESULTATS (PERFORMANCE INDIVIDUELLE)]]></text>
+				</staticText>
+				<textField>
+					<reportElement isPrintRepeatedValues="false" mode="Transparent" x="170" y="20" width="151" height="13" backcolor="#99CCFF" uuid="63e079a3-549d-42fd-bb96-c4470171b685"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{VNAME}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement isPrintRepeatedValues="false" mode="Transparent" x="190" y="37" width="111" height="13" backcolor="#99CCFF" uuid="f9dcbf91-8c1b-469d-a419-a005fb8f2a91"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{dateDebut}.substring( 8, 10 ).concat("/").concat($P{dateDebut}.substring( 5, 7 )).concat("/").concat($P{dateDebut}.substring( 0, 4 ))]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="1" y="20" width="70" height="15" uuid="44f22062-d738-4730-a187-b8be8242ff4c"/>
+					<text><![CDATA[NOM]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="1" y="37" width="70" height="15" uuid="c28644b0-94a8-44ac-9886-bb06cf2d2d12"/>
+					<text><![CDATA[PERIODE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="60" width="70" height="15" uuid="6dc96338-74dc-4eb1-b334-a1becc826469"/>
+					<text><![CDATA[MODELE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="170" y="60" width="250" height="15" uuid="f4f95d04-8580-4732-be71-73a087979496"/>
+					<text><![CDATA[Personnel Commercial]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="170" y="37" width="20" height="15" uuid="6f4ced22-c2d2-4d9f-9d00-7255815ed8c0"/>
+					<text><![CDATA[Du]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="300" y="37" width="20" height="15" uuid="f198eaa9-4a87-4593-bba5-9d3638eb7d7d"/>
+					<text><![CDATA[Au]]></text>
+				</staticText>
+				<textField>
+					<reportElement isPrintRepeatedValues="false" mode="Transparent" x="320" y="37" width="111" height="13" backcolor="#99CCFF" uuid="6d309a3f-9e65-4158-9d60-b64814da69dd"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$P{dateFin}.substring( 8, 10 ).concat("/").concat($P{dateFin}.substring( 5, 7 )).concat("/").concat($P{dateFin}.substring( 0, 4 ))]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="40">
+				<line>
+					<reportElement x="484" y="0" width="1" height="22" uuid="44050398-523c-4d79-b3c7-73e5729f155b"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="0" y="0" width="1" height="23" uuid="cf3664f6-b7a1-44b2-9bf0-d478896b0a72"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="2" y="0" width="568" height="1" uuid="183cdaf3-19f8-4e5b-bb95-bb09e523e7e6"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="570" y="0" width="1" height="22" uuid="cabc4ac5-a762-4257-ad9c-93f0fc634ac8"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="220" y="0" width="1" height="21" uuid="fb91da42-71cb-424f-8631-69dd155765b1"/>
+					<graphicElement>
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="0" y="22" width="571" height="1" uuid="970bbea3-7166-4f11-894b-536d61918d16"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="0" y="1" width="220" height="19" uuid="c0e5acfb-4be3-4b77-bc07-f622d3c248e6"/>
+					<text><![CDATA[Nom client]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="220" y="1" width="264" height="19" uuid="bc40a04c-a3ac-45d0-8407-1055cfbdf8c8"/>
+					<text><![CDATA[Description du service]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="480" y="1" width="90" height="19" uuid="9275eb24-ea03-4bf1-8792-16ded02f7b89"/>
+					<text><![CDATA[Montant]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band/>
+		</groupFooter>
+	</group>
+	<background>
+		<band height="752" splitType="Stretch">
+			<image scaleImage="RealSize">
+				<reportElement x="177" y="230" width="189" height="181" uuid="f98303d2-1814-45e8-9f41-cf9ab4a729c4"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="72" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="569" height="71" uuid="b9c4f279-bcdc-4cf2-ba5d-f7a676c07700"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<line>
+				<reportElement x="570" y="0" width="1" height="13" uuid="f3f54cee-38c8-482b-bb4f-724bc146b9b5"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="484" y="0" width="1" height="13" uuid="000d590b-e10f-4be9-b85a-cc4c6d256405"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="222" y="0" width="262" height="13" uuid="410e4718-63d5-4bac-999b-4c9b82c897ac"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="485" y="1" width="84" height="13" uuid="06c703bb-aa67-4840-975d-e3be07b5167f"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COST_TTC}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="13" width="570" height="1" uuid="5512b89b-425a-40ab-857b-a352e259ddeb"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="220" y="0" width="1" height="13" uuid="c913ef62-a0c8-44bf-888d-a4bc888b0dc5"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" mode="Transparent" x="1" y="1" width="219" height="13" backcolor="#99CCFF" uuid="e2e51dff-fc78-43bf-873f-b9181b6f30df"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CNAME}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="0" width="1" height="13" uuid="679f84d7-3cec-45fd-bd0a-9e8d998d27b7"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+	<summary>
+		<band height="35">
+			<textField pattern="#,##0 CFA">
+				<reportElement mode="Opaque" x="484" y="0" width="87" height="20" backcolor="#CCCCCC" uuid="0e4460a4-2307-41c1-b049-39e51b702e17"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SM}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="221" y="0" width="263" height="20" backcolor="#CCCCCC" uuid="d832e37d-4b4a-4cb0-a397-e33ac6fa34df"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<text><![CDATA[Total]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

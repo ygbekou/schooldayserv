@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Liste des eleves" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54c46522-11de-46e3-a259-6b6870fef320">
+	<property name="ireport.zoom" value="1.2100000000000142"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value="YENPVU5UUllgICw0OTEsMTUsYzQ4YmU4NTItYTY5MC00ZDU0LTkwYmQtN2VkOGJjNmRiNGE3O2BD&#xA;TEFTU2AgLDI5NiwxNSxkM2NkZmU1NC0yZTQ1LTQ5ZmMtYThiMC0zY2UzODk5MjBjNDM7YFVTRVJT&#xA;YCAsMzk2LDE1LDY0YjA3ZWExLTc1MmYtNDZhYi04MzQyLWI2Y2Y4YWU1MTkwNDtgU0NIT09MWUVB&#xA;UmAgLDYwOCwxNSxjMTI3NzgwZS0zYjA3LTQ0NzctOWE3Mi1kODYzMGE4NDg3NWU7YFNFTlJPTExN&#xA;RU5UYCAsMTM3LDE1LGJlNmRlNzIwLTM5ZWEtNDI1Yi05NDkxLTViODQ5ZjM5MjE4ZDtgU1RVREVO&#xA;VGAgLDE1LDE1LGZlZmMzYjUxLWIzNGYtNDQxMS05MzZlLTZiZjc1MjRlYzE2Njs="/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<subDataset name="schoolInfo" uuid="f11ece59-385c-41a0-ae54-178a1152630a">
+		<queryString>
+			<![CDATA[SELECT report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="logo" class="java.io.InputStream"/>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="classId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT MATRICULE, U.LAST_NAME, CONCAT_WS(' ', U.FIRST_NAME, U.MIDDLE_NAME) FIRST_NAME, 
+U.BIRTH_DATE, C.NAME COUNTRY, CL.NAME, SY.NAME SYEAR
+FROM STUDENT ST, SENROLLMENT SE, CLASS CL, USERS U, COUNTRY C, SCHOOLYEAR SY
+WHERE ST.STUDENT_ID=SE.STUDENT_ID
+AND ST.USER_ID = U.USER_ID
+AND C.COUNTRY_ID=U.COUNTRY_ORIGIN
+AND SE.CLASS_ID=CL.CLASS_ID
+AND SE.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID
+AND SE.CLASS_ID=$P{classId}
+AND SY.SCHOOLYEAR_ID=$P{yearId}]]>
+	</queryString>
+	<field name="MATRICULE" class="java.lang.String"/>
+	<field name="LAST_NAME" class="java.lang.String"/>
+	<field name="FIRST_NAME" class="java.lang.String"/>
+	<field name="BIRTH_DATE" class="java.sql.Date"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="NAME" class="java.lang.String"/>
+	<sortField name="BIRTH_DATE" order="Descending"/>
+	<sortField name="LAST_NAME"/>
+	<sortField name="FIRST_NAME"/>
+	<background>
+		<band height="802" splitType="Stretch">
+			<image>
+				<reportElement x="21" y="110" width="509" height="500" uuid="d806beaa-ab4a-4777-a73b-2bf6aea4dd3a"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="571" height="71" uuid="a1d1445f-7115-4fe2-91b4-f66418090988"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="54" splitType="Stretch">
+			<staticText>
+				<reportElement x="1" y="8" width="98" height="20" uuid="8629ec0a-c042-43aa-8e7e-c8b843fec105"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Liste Nominative:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="99" y="8" width="315" height="20" uuid="88acbfdf-9076-43f9-a7d8-627a47574fb4"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="1" y="34" width="98" height="18" uuid="7be74b6e-d433-474f-be71-6a767e630328"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Matricule]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="101" y="34" width="100" height="18" uuid="4d3afbbd-d5d5-49c0-aff8-4fb980548e3f"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="215" y="34" width="113" height="18" uuid="638ddcc5-36d6-449a-876c-5c6667ec78cc"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Prenom(s)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="382" y="34" width="77" height="18" uuid="c4954433-7496-4d53-82b5-cb328fd1fede"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Date Naissance]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="460" y="34" width="95" height="18" uuid="e74ea155-3b45-4b2f-b516-c41f510146d7"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pays d'origine]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="53" width="555" height="1" uuid="f2dd3dca-14f6-4734-a43b-f16bd962d5f5"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="381" y="33" width="1" height="20" uuid="dcd5e73f-0062-42d1-92e8-23fd09bb10c3"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="-1" y="33" width="1" height="21" uuid="568427d5-8046-4e2a-9562-58bc1577cdbf"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="459" y="33" width="1" height="20" uuid="0b50406d-6761-420b-a54a-e0f7b29433ae"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="214" y="33" width="1" height="21" uuid="8611cb41-9299-42f5-8df5-7b1fb3d016f5"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="554" y="32" width="1" height="22" uuid="8b04a5c9-6d21-4c04-aa26-75cbcd49785a"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="0" y="32" width="555" height="1" uuid="b1692739-ac54-4a9d-8cd6-189b39191bc6"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="100" y="33" width="1" height="21" uuid="060316c5-cf4c-4e1a-a815-e47c7097a1a4"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="11">
+			<textField>
+				<reportElement x="1" y="0" width="98" height="11" uuid="2f6bc377-b9d8-4d14-b2e7-c31b1f92417f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MATRICULE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="101" y="0" width="113" height="11" uuid="b1f4016b-6a7b-457e-ba4d-93486d96e446"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="216" y="0" width="165" height="11" uuid="82d7f262-0463-43fc-8bc0-c107b80a9838"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="382" y="0" width="77" height="11" uuid="28b35605-ba47-43be-8949-8e3cc3c8a25b"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COUNTRY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="460" y="0" width="94" height="11" uuid="246db09b-ff7e-467d-9395-be5106e17683"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COUNTRY}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="10" width="555" height="1" uuid="0f3fe825-4b73-41e9-8f80-4489ab51cc07"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="554" y="0" width="1" height="10" uuid="d9818901-b482-4122-b97d-3a09401b46c2"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="459" y="-1" width="1" height="11" uuid="aca44779-df0d-40a5-9ea4-affd8c7dfb51"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="381" y="-1" width="1" height="11" uuid="e4f4fd5a-6d55-4ef8-9359-8fe945718b22"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="214" y="0" width="1" height="10" uuid="3c4e1833-3567-4c59-b1f2-ae95ea1e3d31"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="100" y="0" width="1" height="10" uuid="1a98ef0b-eb6c-4859-8c39-36f2373dd586"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="-1" y="0" width="1" height="10" uuid="a94c2b2b-0ac6-4ed5-8129-2d43a53b2868"/>
+				<graphicElement>
+					<pen lineWidth="0.25" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

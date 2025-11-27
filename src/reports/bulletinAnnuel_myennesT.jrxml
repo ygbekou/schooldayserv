@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-07T00:29:11 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinAnnuel_myennes" pageWidth="802" pageHeight="555" orientation="Landscape" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="0342bc43-87e8-43b2-be5b-f5477a6a8fde">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="matricule" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="termGroupId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT ST.MATRICULE,ROUND(MARK*BAREM_PRIMAIRE/20.0,2) MOYENNE, ROUND(MAX(MARK)*BAREM_PRIMAIRE/20.0,2) MAX_MRK, ROUND(MIN(MARK)*BAREM_PRIMAIRE/20.0,2) MIN_MARK, RANK_NBR, GRADE_NAME, TM.NAME TERM, BULL.TERM_ID
+FROM BULLETIN BULL, STUDENT ST, TERM TM, TERM_GROUP TG, SCHOOL SC
+WHERE  BULL.STUDENT_ID = ST.STUDENT_ID
+AND TM.TERM_ID= BULL.TERM_ID 
+AND BULL.SCHOOLYEAR_ID= $P{yearId}
+AND ST.MATRICULE=$P{matricule} 
+AND TM.TERM_GROUP_ID=TG.TERM_GROUP_ID
+AND TG.TERM_GROUP_ID=$P{termGroupId}
+GROUP BY MARK , RANK_NBR, GRADE_NAME, TM.NAME, BULL.TERM_ID,ST.MATRICULE]]>
+	</queryString>
+	<field name="MATRICULE" class="java.lang.String"/>
+	<field name="MOYENNE" class="java.lang.Double"/>
+	<field name="MAX_MRK" class="java.lang.Double"/>
+	<field name="MIN_MARK" class="java.lang.Double"/>
+	<field name="RANK_NBR" class="java.lang.Integer"/>
+	<field name="GRADE_NAME" class="java.lang.String"/>
+	<field name="TERM" class="java.lang.String"/>
+	<field name="TERM_ID" class="java.lang.Integer"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="19" splitType="Stretch">
+			<crosstab>
+				<reportElement x="0" y="0" width="802" height="19" uuid="5589961b-82af-448c-8ad3-7397fab8a593"/>
+				<rowGroup name="MATRICULE" width="180">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{MATRICULE}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="10" y="0" width="130" height="19" uuid="46e0685d-b173-4d92-b78e-63c12664843a"/>
+								<textElement textAlignment="Left" verticalAlignment="Middle">
+									<font size="9" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$R{avg}]]></textFieldExpression>
+							</textField>
+							<staticText>
+								<reportElement style="Crosstab Data Text" x="140" y="0" width="40" height="19" uuid="c3a39f1a-3c09-47e3-9604-5401e4e745a0"/>
+								<textElement verticalAlignment="Middle">
+									<font size="9" isBold="true"/>
+								</textElement>
+								<text><![CDATA[]]></text>
+							</staticText>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="TERM" height="0">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{TERM}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="MOYENNEMeasure" class="java.lang.Double" calculation="Sum">
+					<measureExpression><![CDATA[$F{MOYENNE}]]></measureExpression>
+				</measure>
+				<crosstabCell width="58" height="19">
+					<cellContents>
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="58" height="19" uuid="83c46e43-0d37-4dbb-9382-481bb9db8b9f"/>
+							<textElement verticalAlignment="Middle">
+								<font size="9" isBold="true"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell height="25" rowTotalGroup="MATRICULE">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="c81e8882-3f12-4bbc-8c63-7e7da3ee8b6a"/>
+							<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="50" columnTotalGroup="TERM">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="931c3263-9f5b-408a-b116-2b63d7e9bbb8"/>
+							<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="MATRICULE" columnTotalGroup="TERM">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<box>
+							<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="0f2c9ccf-26a0-43d7-acdd-6362754b05b1"/>
+							<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+			</crosstab>
+		</band>
+	</summary>
+</jasperReport>

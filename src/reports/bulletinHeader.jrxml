@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-04-01T22:36:29 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinHeader" pageWidth="792" pageHeight="555" orientation="Landscape" columnWidth="792" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="f8389f94-3650-4dd0-b154-da71011e5ea8">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT  REPORT_HEADER from SCHOOL  WHERE SHOW_REPORT_HEADER=1 limit 1]]>
+	</queryString>
+	<field name="REPORT_HEADER" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="88" splitType="Stretch">
+			<line>
+				<reportElement x="18" y="85" width="743" height="1" uuid="4724b682-69d7-4387-899b-3b7ba72769d0"/>
+				<graphicElement>
+					<pen lineStyle="Double"/>
+				</graphicElement>
+			</line>
+			<image hAlign="Left" vAlign="Middle">
+				<reportElement x="18" y="0" width="258" height="82" uuid="3872f914-9946-4973-b473-148d0ba15c05"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "logo.png"]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="500" y="0" width="292" height="85" uuid="b11cd804-7b35-4233-9078-b37fbac06bcb"/>
+				<textElement markup="html"/>
+				<textFieldExpression><![CDATA[$F{REPORT_HEADER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+</jasperReport>

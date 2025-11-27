@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Bulletin LMD" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="c5be2a49-5028-4a4e-b4c9-869813ab2050">
+	<property name="ireport.zoom" value="2.8531167061100247"/>
+	<property name="ireport.x" value="637"/>
+	<property name="ireport.y" value="327"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="399"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="595"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="53938b05-fbc7-4479-9320-96c89a09ba3c">
+		<queryString>
+			<![CDATA[SELECT  report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT E.LAST_NAME, E.FIRST_NAME, IFNULL(TIMESTAMPDIFF(MONTH,C.START_DATE, CURDATE())*2.5,0) AJOUIR,
+IFNULL(SUM(G.NUMBER_OF_DAY_EFFECTIVE),0) JOUI,
+IFNULL((TIMESTAMPDIFF(MONTH,C.START_DATE, CURDATE())*2.5) - SUM(G.NUMBER_OF_DAY_EFFECTIVE),0) REST
+FROM  EMPLOYEE E INNER JOIN  CONTRACT C ON(C.EMPLOYEE_ID = E.EMPLOYEE_ID)
+INNER JOIN GETCONGE G ON(G.EMPLOYEE_ID = E.EMPLOYEE_ID)
+WHERE G.STATUS = 1 GROUP BY E.LAST_NAME, E.FIRST_NAME]]>
+	</queryString>
+	<field name="LAST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LAST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="employee"/>
+	</field>
+	<field name="FIRST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FIRST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="employee"/>
+	</field>
+	<field name="AJOUIR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.label" value="AJOUIR"/>
+	</field>
+	<field name="JOUI" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.label" value="JOUI"/>
+	</field>
+	<field name="REST" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.label" value="REST"/>
+	</field>
+	<group name="FILIERE_SUB_GRP">
+		<groupHeader>
+			<band height="90">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<staticText>
+					<reportElement mode="Opaque" x="180" y="75" width="170" height="15" backcolor="#CCCACA" uuid="fbba8185-3e6e-4894-8152-eacfb86532f3"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Prenom]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="75" width="180" height="15" backcolor="#CCCACA" uuid="2a766d26-7ba4-4544-b356-78e9f2a1f1ee"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nom]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="350" y="75" width="60" height="15" backcolor="#CCCACA" uuid="c03c0406-48f5-4c96-bb14-09a98c7ed663"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[A Jouir]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="468" y="75" width="86" height="15" backcolor="#CCCACA" uuid="d2880a4d-cbfe-41e3-aa1b-4fa36b5b12e4"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Reste a Jouir]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="410" y="75" width="58" height="15" backcolor="#CCCACA" uuid="b4f91a05-ec02-440b-92be-f4c813626e9f">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Joui]]></text>
+				</staticText>
+				<frame>
+					<reportElement mode="Transparent" x="0" y="0" width="554" height="90" uuid="e11d8638-4870-4ce5-a6d2-a0d369fc5cc1"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<staticText>
+						<reportElement x="3" y="5" width="541" height="25" forecolor="#B00D0B" uuid="cb9f3f2e-57d4-433c-81ac-b3fdc1f25828"/>
+						<textElement>
+							<font fontName="SansSerif" size="16" isBold="true"/>
+						</textElement>
+						<text><![CDATA[ETAT DU CONGE DU PERSONNEL]]></text>
+					</staticText>
+				</frame>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band height="752" splitType="Stretch">
+			<image>
+				<reportElement x="-30" y="120" width="541" height="530" uuid="32503258-d105-4462-a420-67662a5e391b"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="554" height="71" uuid="f1482a76-b352-43b1-bab5-540c9de97793"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="410" y="0" width="58" height="15" isPrintWhenDetailOverflows="true" uuid="e3946153-61e8-439e-b960-26df95c77a9a"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{JOUI}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="350" y="0" width="60" height="15" isPrintWhenDetailOverflows="true" uuid="be4ae5d6-23ff-40ee-aa18-0866091f8027"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AJOUIR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="0" y="0" width="180" height="15" isPrintWhenDetailOverflows="true" uuid="db4d7a4e-6adb-42b0-86ad-948005505ecd"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="468" y="0" width="86" height="15" isPrintWhenDetailOverflows="true" uuid="4968c6dc-0c1e-4454-b5b2-5ca534eae828"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REST}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="180" y="0" width="170" height="15" isPrintWhenDetailOverflows="true" uuid="cc321c19-16a0-45ad-aca7-e95d2f15f93a"/>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="11">
+			<textField>
+				<reportElement x="1" y="0" width="50" height="11" uuid="123e02dd-a094-4b07-8809-02fab0bf3da0"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{datePrint}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="51" y="0" width="100" height="11" uuid="e2983b91-f35d-4a59-af98-c791e4ffa170"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isBold="true" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="21">
+			<line>
+				<reportElement x="1" y="0" width="554" height="1" uuid="31977e07-5c95-4309-8d57-8d2f5b624a9d"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</pageFooter>
+</jasperReport>

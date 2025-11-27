@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-04-01T22:36:06 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Bulletin Annuel Par Classe" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="cf7c0037-fec3-44cd-b6f1-0aabef9c3d22">
+	<property name="ireport.zoom" value="1.1000000000000099"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<subDataset name="schoolInfo" uuid="ed0d6d5c-1b4d-4fd8-918f-38da0b847ecb">
+		<queryString>
+			<![CDATA[SELECT   report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT SY.DESCRIPTION SCHOOLYEAR, TE.NAME TERMNAME, TE.TERM_ID, AVGS.CLASS_NAME CLASSNAME, AVGS.NBR_STUDENT NBR_OF_STUDENTS, SJ.NAME SUBJECTNAME,SC.DIRECTOR,
+CONCAT_WS(' ',TC.LAST_NAME,TC.MIDDLE_NAME, TC.FIRST_NAME) TEACHERNAME, ST.STUDENT_ID STUDENT_ID, ST.MATRICULE, CONCAT_WS(' ', ST.LAST_NAME, ST.MIDDLE_NAME,ST.FIRST_NAME) STUDENTNAME, AVGS.GRADE_NAME,
+AVGS.MAX_MARK,AVGS.CLASS_MARK CLASSMARK, AVGS.CLASS_RATIO CLASSRATIO,AVGS.EXAM_MARK EXAMMARK, AVGS.EXAM_RATIO EXAMRATIO, AVGS.AVERAGE_MARK  MOYENNE,DISPLAY_RANG
+FROM  STUDENT ST,TERM TE,SUBJECT SJ, TEACHER TC,   SCHOOLYEAR SY, AVERAGES AVGS, SCHOOL SC, CLASS CL
+WHERE AVGS.SCHOOLYEAR_ID=SY.SCHOOLYEAR_ID
+AND ST.STUDENT_ID = AVGS.STUDENT_ID
+AND AVGS.TERM_ID = TE.TERM_ID
+AND AVGS.SUBJECT_ID =SJ.SUBJECT_ID 
+AND AVGS.CLASS_NAME=CL.NAME
+AND CL.RESPONSIBLE_TEACHER_ID = TC.TEACHER_ID
+AND AVGS.SCHOOLYEAR_ID= $P{yearId}
+AND AVGS.CLASS_NAME=$P{className}
+GROUP BY
+SY.DESCRIPTION , TE.NAME ,  AVGS.GRADE_NAME, TE.TERM_ID,AVGS.CLASS_NAME,AVGS.NBR_STUDENT ,SJ.NAME ,
+CONCAT_WS(' ',TC.LAST_NAME,TC.MIDDLE_NAME, TC.FIRST_NAME) ,ST.STUDENT_ID ,ST.MATRICULE,CONCAT_WS(' ', ST.LAST_NAME, ST.MIDDLE_NAME,ST.FIRST_NAME) ,SC.DIRECTOR,DISPLAY_RANG,
+AVGS.MAX_MARK]]>
+	</queryString>
+	<field name="SCHOOLYEAR" class="java.lang.String"/>
+	<field name="TERMNAME" class="java.lang.String"/>
+	<field name="TERM_ID" class="java.lang.Integer"/>
+	<field name="CLASSNAME" class="java.lang.String"/>
+	<field name="NBR_OF_STUDENTS" class="java.lang.Integer"/>
+	<field name="SUBJECTNAME" class="java.lang.String"/>
+	<field name="DIRECTOR" class="java.lang.String"/>
+	<field name="TEACHERNAME" class="java.lang.String"/>
+	<field name="STUDENT_ID" class="java.lang.Long"/>
+	<field name="MATRICULE" class="java.lang.String"/>
+	<field name="STUDENTNAME" class="java.lang.String"/>
+	<field name="GRADE_NAME" class="java.lang.String"/>
+	<field name="MAX_MARK" class="java.lang.Integer"/>
+	<field name="CLASSMARK" class="java.lang.Double"/>
+	<field name="CLASSRATIO" class="java.lang.Double"/>
+	<field name="EXAMMARK" class="java.lang.Double"/>
+	<field name="EXAMRATIO" class="java.lang.Double"/>
+	<field name="MOYENNE" class="java.lang.Double"/>
+	<field name="DISPLAY_RANG" class="java.lang.Integer"/>
+	<sortField name="STUDENT_ID"/>
+	<sortField name="TERM_ID" order="Descending"/>
+	<sortField name="SUBJECTNAME"/>
+	<variable name="variable1" class="java.lang.String"/>
+	<variable name="totalPoints" class="java.lang.Double" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{MOYENNE}]]></variableExpression>
+		<initialValueExpression><![CDATA[]]></initialValueExpression>
+	</variable>
+	<variable name="totalPossible" class="java.lang.Integer" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{MAX_MARK}]]></variableExpression>
+	</variable>
+	<variable name="moyenneGenerale" class="java.lang.Double" resetType="Group" resetGroup="StudentGroup">
+		<variableExpression><![CDATA[$V{totalPoints}*20/$V{totalPossible}]]></variableExpression>
+	</variable>
+	<group name="StudentGroup" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{STUDENT_ID}]]></groupExpression>
+		<groupFooter>
+			<band height="15">
+				<crosstab>
+					<reportElement x="0" y="0" width="752" height="15" uuid="d4852496-761d-4a3d-9b9d-0c37163e3e68"/>
+					<crosstabDataset>
+						<dataset resetType="Group" resetGroup="StudentGroup"/>
+					</crosstabDataset>
+					<rowGroup name="SUBJECTNAME" width="140" totalPosition="End">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{SUBJECTNAME}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents backcolor="#F0F8FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField isStretchWithOverflow="true">
+									<reportElement style="Crosstab Data Text" x="12" y="0" width="128" height="15" uuid="def22213-3f5b-4267-8f76-260252abb0e6"/>
+									<textElement textAlignment="Left" verticalAlignment="Middle">
+										<font size="7" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{SUBJECTNAME}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents backcolor="#F0F8FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<staticText>
+									<reportElement x="12" y="0" width="128" height="15" forecolor="#000000" uuid="2d601f1e-5ff8-4933-8b9c-8c4a98305a75"/>
+									<textElement verticalAlignment="Middle">
+										<font size="8" isBold="true"/>
+									</textElement>
+									<text><![CDATA[TOTAL]]></text>
+								</staticText>
+							</cellContents>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<rowGroup name="MAX_MARK" width="40" totalPosition="End">
+						<bucket class="java.lang.Integer">
+							<bucketExpression><![CDATA[$F{MAX_MARK}]]></bucketExpression>
+						</bucket>
+						<crosstabRowHeader>
+							<cellContents backcolor="#F0F8FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="40" height="15" uuid="300d1956-710c-45a2-bfa1-1a1d2357f5b7"/>
+									<textElement verticalAlignment="Middle">
+										<font size="7" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{MAX_MARK}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabRowHeader>
+						<crosstabTotalRowHeader>
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+							</cellContents>
+						</crosstabTotalRowHeader>
+					</rowGroup>
+					<columnGroup name="TERMNAME" height="30">
+						<bucket class="java.lang.String">
+							<bucketExpression><![CDATA[$F{TERMNAME}]]></bucketExpression>
+						</bucket>
+						<crosstabColumnHeader>
+							<cellContents backcolor="#F0F8FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField isStretchWithOverflow="true">
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="58" height="30" uuid="4549dae1-af42-4c1e-8415-cb0c027d66a4"/>
+									<textElement verticalAlignment="Middle">
+										<font size="8" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{TERMNAME}.substring(2,$V{TERMNAME}.length())]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabColumnHeader>
+						<crosstabTotalColumnHeader>
+							<cellContents/>
+						</crosstabTotalColumnHeader>
+					</columnGroup>
+					<measure name="MOYENNEMeasure" class="java.lang.Double" calculation="Sum">
+						<measureExpression><![CDATA[$F{MOYENNE}]]></measureExpression>
+					</measure>
+					<crosstabCell width="58" height="15">
+						<cellContents>
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="58" height="15" uuid="b94dc1f0-89ae-42df-aa0a-d398d378df53"/>
+								<textElement verticalAlignment="Middle">
+									<font size="7"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="58" height="20" rowTotalGroup="SUBJECTNAME">
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField pattern="###0.00;-###0.00">
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="58" height="15" forecolor="#000000" uuid="5509eff8-89ee-40f0-955d-0e9ce080b80e"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="50" columnTotalGroup="TERMNAME">
+						<cellContents backcolor="#BFE1FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="6782415c-03d7-41d3-bb07-99c0587350d9"/>
+								<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="SUBJECTNAME" columnTotalGroup="TERMNAME">
+						<cellContents backcolor="#005FB3" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" forecolor="#FFFFFF" uuid="60c200d2-22a0-4b0d-bfc5-5e306b4a860e"/>
+								<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell width="58" height="0" rowTotalGroup="MAX_MARK">
+						<cellContents backcolor="#BFE1FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</cellContents>
+					</crosstabCell>
+					<crosstabCell rowTotalGroup="MAX_MARK" columnTotalGroup="TERMNAME">
+						<cellContents backcolor="#BFE1FF" mode="Opaque">
+							<box>
+								<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="146cea80-6928-4a75-b5f6-bd52b17096ed"/>
+								<textFieldExpression><![CDATA[$V{MOYENNEMeasure}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabCell>
+				</crosstab>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="1" y="0" width="167" height="0" uuid="b2fafdda-cffc-4c79-b1d8-99d801134041"/>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{CLASSNAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="1" y="15" width="167" height="0" uuid="76238aa3-e897-4d9d-af2b-409844b704f1"/>
+					<textElement verticalAlignment="Bottom">
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TEACHERNAME}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="12">
+				<subreport>
+					<reportElement x="0" y="0" width="802" height="12" uuid="b0c994d6-6405-4bef-9c13-866dd5735beb"/>
+					<subreportParameter name="yearId">
+						<subreportParameterExpression><![CDATA[$P{yearId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="matricule">
+						<subreportParameterExpression><![CDATA[$F{MATRICULE}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "bulletinAnnuel_myennes.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band height="10">
+				<subreport>
+					<reportElement x="0" y="0" width="802" height="10" uuid="36f661b6-c8e6-4268-8cc7-ba800f0cccbf"/>
+					<subreportParameter name="yearId">
+						<subreportParameterExpression><![CDATA[$P{yearId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="matricule">
+						<subreportParameterExpression><![CDATA[$F{MATRICULE}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "bulletinAnnuel_grade.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band height="10">
+				<subreport>
+					<reportElement x="0" y="0" width="802" height="10" uuid="3764dfec-a31a-4707-8aa3-5dcb35a909d3"/>
+					<subreportParameter name="className">
+						<subreportParameterExpression><![CDATA[$F{CLASSNAME}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="yearId">
+						<subreportParameterExpression><![CDATA[$P{yearId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "bulletinAnnuel_max_monyenne.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band height="10">
+				<subreport>
+					<reportElement x="0" y="0" width="802" height="10" uuid="052ff5e6-6bc0-4c79-ae8e-18b379af07a9"/>
+					<subreportParameter name="className">
+						<subreportParameterExpression><![CDATA[$F{CLASSNAME}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="yearId">
+						<subreportParameterExpression><![CDATA[$P{yearId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "bulletinAnnuel_min_monyenne.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band height="10">
+				<subreport>
+					<reportElement x="0" y="0" width="802" height="10" uuid="14dbad71-cc66-4857-9d43-863124628644">
+						<printWhenExpression><![CDATA[$F{DISPLAY_RANG}==1?Boolean.TRUE:Boolean.FALSE]]></printWhenExpression>
+					</reportElement>
+					<subreportParameter name="yearId">
+						<subreportParameterExpression><![CDATA[$P{yearId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="matricule">
+						<subreportParameterExpression><![CDATA[$F{MATRICULE}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "bulletinAnnuel_rang.jasper"]]></subreportExpression>
+				</subreport>
+			</band>
+			<band height="60">
+				<subreport>
+					<reportElement x="0" y="0" width="435" height="10" uuid="50e96e20-166f-4f04-bb44-e28610905ff8"/>
+					<subreportParameter name="yearId">
+						<subreportParameterExpression><![CDATA[$P{yearId}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="matricule">
+						<subreportParameterExpression><![CDATA[$F{MATRICULE}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "bulletinAnnuel_summary.jasper"]]></subreportExpression>
+				</subreport>
+				<textField>
+					<reportElement x="607" y="4" width="153" height="15" uuid="239525ab-614f-4a13-b4ab-1bf964c31e05"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{theDirector}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="435" y="4" width="156" height="15" uuid="37bfa169-205a-4468-84c7-7472d5176ab6"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{theTeacher}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="435" y="40" width="156" height="20" uuid="b51d03b6-d812-43a6-aed3-aca30377606b"/>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TEACHERNAME}]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="607" y="40" width="195" height="20" uuid="1c7e6cd8-3145-4a41-9d5b-a31e605ef2d5"/>
+					<textElement verticalAlignment="Bottom">
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DIRECTOR}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1" y="40" width="48" height="20" uuid="2be514e4-c08a-467c-8178-765537b6b786"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="false" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{datePrint}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement x="49" y="40" width="100" height="20" uuid="d14af92e-a62b-43ba-82a5-ba1bb43699e2"/>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band height="555" splitType="Stretch">
+			<image scaleImage="RealSize" evaluationTime="Group" evaluationGroup="StudentGroup">
+				<reportElement x="197" y="151" width="324" height="256" uuid="23ffc762-ae2c-4c34-988f-2bef36044108"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="801" height="71" uuid="6aff8f2a-7129-44e5-88ef-51098ba9c2c4"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeader.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="30" splitType="Stretch">
+			<textField>
+				<reportElement x="232" y="2" width="307" height="28" uuid="76700a96-fde6-4c56-be5e-8dfd34159f37"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="20" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{recordCard}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1" y="1" width="279" height="29" forecolor="#FF0000" uuid="3c4b66c6-18d0-4ff2-bc24-5b4549cfca3b"/>
+				<textElement verticalAlignment="Top">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STUDENTNAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1" y="15" width="167" height="15" forecolor="#000000" uuid="ca26e787-1043-40ed-a559-6565f0c87060"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SCHOOLYEAR}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+</jasperReport>

@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<hibernate-mapping package="com.edu.db">
+
+	<sql-query name="getUser">
+		<return alias="getUser" class="com.ukad.security.model.User" />
+
+		SELECT * FROM USERS
+	  
+	<![CDATA[
+	]]>
+	</sql-query>
+	
+	
+	<sql-query name="fetchTermResults">
+		<return-scalar column="SCHOOLYEAR" type="java.lang.String" />
+		<return-scalar column="TERMNAME" type="java.lang.String" />
+		<return-scalar column="TERM_ID" type="java.lang.Integer" />
+		<return-scalar column="CLASSNAME" type="java.lang.String" />
+		<return-scalar column="NBR_OF_STUDENTS" type="java.lang.Integer" />
+		<return-scalar column="SUBJECTNAME" type="java.lang.String" />
+		<return-scalar column="TEACHERNAME" type="java.lang.String" />
+		<return-scalar column="STUDENT_ID" type="java.lang.Integer" />
+		<return-scalar column="ENROLLMENT_ID" type="java.lang.Integer" />
+		<return-scalar column="STUDENTNAME" type="java.lang.String" />
+		<return-scalar column="MAX_MARK" type="java.lang.Integer" />
+		<return-scalar column="CLASSMARK" type="java.lang.Double" />
+		<return-scalar column="CLASSRATIO" type="java.lang.Double" />
+		<return-scalar column="EXAMMARK" type="java.lang.Double" />
+		<return-scalar column="EXAMRATIO" type="java.lang.Double" />
+		<return-scalar column="MOYENNE" type="java.lang.Double" />
+		<return-scalar column="IMAGE" type="byte[]" />
+		<return-scalar column="TEACHER_ID" type="java.lang.Integer" />
+		SELECT SY.DESCRIPTION SCHOOLYEAR, TE.NAME TERMNAME, TE.TERM_ID,
+		CL.NAME CLASSNAME, CL.NBR_STUDENTS NBR_OF_STUDENTS, SJ.NAME
+		SUBJECTNAME,
+		CONCAT_WS(' ',TC.LAST_NAME,TC.MIDDLE_NAME, TC.FIRST_NAME)
+		TEACHERNAME,
+		ST.STUDENT_ID STUDENT_ID, TC.TEACHER_ID TEACHER_ID,
+		ST.IMAGE,
+		SE.ENROLLMENT_ID,
+		CONCAT_WS(' ', ST.LAST_NAME,
+		ST.MIDDLE_NAME,ST.FIRST_NAME) STUDENTNAME,
+		CR.MAX_MARK,
+
+		SUM(
+		CASE
+		RAT.CLASSRATIO
+		WHEN 0 THEN 0
+		ELSE MEX.CLASSMARK*MEX.RATIO/RAT.CLASSRATIO
+		END) CLASSMARK,
+
+		MAX(RAT.CLASSRATIO) CLASSRATIO,
+
+		SUM(
+		CASE RAT.EXAMRATIO
+		WHEN 0 THEN 0
+		ELSE MEX.EXAMMARK*MEX.RATIO/RAT.EXAMRATIO
+		END) EXAMMARK,
+
+		MAX(RAT.EXAMRATIO) EXAMRATIO,
+
+		SUM(
+		CASE RAT.CLASSRATIO
+		WHEN 0 THEN 0
+		ELSE
+		MEX.CLASSMARK*MEX.RATIO/RAT.CLASSRATIO
+		END) * MAX(RAT.CLASSRATIO)/100 +
+		SUM(
+		CASE RAT.EXAMRATIO
+		WHEN 0 THEN 0
+		ELSE
+		MEX.EXAMMARK*MEX.RATIO/RAT.EXAMRATIO
+		END) * MAX(RAT.EXAMRATIO)/100
+		MOYENNE
+
+
+		FROM
+		STUDENT ST,SENROLLMENT SE,TERM TE,CLASS CL,SUBJECT SJ,
+		TEACHER TC, COURSE CR, SCHOOLYEAR SY,
+
+
+		(SELECT E.EXAM_ID, ENROLLMENT_ID,
+		TERM_ID, COURSE_ID,SCHOOLYEAR_ID,
+		CASE EVALUATION_TYPE
+		WHEN 0 THEN MARK
+		ELSE 0
+		END AS CLASSMARK,
+		CASE EVALUATION_TYPE
+		WHEN 1 THEN MARK
+		ELSE 0
+		END
+		AS EXAMMARK,
+		RATIO
+		FROM MARK M, EXAM E
+		WHERE M.EXAM_ID=E.EXAM_ID
+		AND
+		SCHOOLYEAR_ID= :yearId
+		AND TERM_ID=:termId) MEX,
+
+		(SELECT TERM_ID,
+		COURSE_ID,SCHOOLYEAR_ID,
+		SUM(
+		CASE EVALUATION_TYPE
+		WHEN 0 THEN RATIO
+		ELSE
+		0
+		END) CLASSRATIO,
+		SUM(
+		CASE EVALUATION_TYPE
+		WHEN 1 THEN RATIO
+		ELSE 0
+		END)
+		EXAMRATIO
+		FROM EXAM
+		WHERE
+		SCHOOLYEAR_ID= :yearId
+		AND TERM_ID=:termId
+		GROUP
+		BY TERM_ID, COURSE_ID) RAT
+
+		WHERE MEX.ENROLLMENT_ID = SE.ENROLLMENT_ID
+		AND RAT.SCHOOLYEAR_ID=MEX.SCHOOLYEAR_ID
+		AND ST.STUDENT_ID =
+		SE.STUDENT_ID
+		AND MEX.TERM_ID = TE.TERM_ID
+		AND MEX.COURSE_ID
+		=CR.COURSE_ID
+		AND CR.CLASS_ID =CL.CLASS_ID
+		AND CR.SUBJECT_ID
+		=SJ.SUBJECT_ID
+		AND MEX.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID
+		AND
+		TC.TEACHER_ID = CR.TEACHER_ID
+		AND RAT.TERM_ID=MEX.TERM_ID
+		AND
+		RAT.COURSE_ID= MEX.COURSE_ID
+		AND SY.SCHOOLYEAR_ID= :yearId
+		AND
+		TE.TERM_ID=:termId
+		AND CL.CLASS_ID=:classId
+
+		GROUP BY
+		SY.DESCRIPTION ,
+		TE.NAME , TE.TERM_ID,CL.NAME ,CL.NBR_STUDENTS ,SJ.NAME ,
+		CONCAT_WS('
+		',TC.LAST_NAME,TC.MIDDLE_NAME, TC.FIRST_NAME)
+		,ST.STUDENT_ID
+		,CONCAT_WS(' ', ST.LAST_NAME,
+		ST.MIDDLE_NAME,ST.FIRST_NAME)
+		,SE.ENROLLMENT_ID,
+		CR.MAX_MARK
+		ORDER BY ST.STUDENT_ID
+	  
+	<![CDATA[
+	]]>
+	</sql-query>
+</hibernate-mapping>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-07T00:10:12 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletin_annuel_stats" pageWidth="752" pageHeight="572" orientation="Landscape" columnWidth="752" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="842dbad3-035c-43f5-9c72-954b973fe962">
+	<property name="ireport.zoom" value="6.115909044841468"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT MIN(MARK) MINMOY, MAX(MARK) MAXMOY, AVG(MARK) AVGMOY FROM BULLETIN
+WHERE SCHOOLYEAR_ID= $P{yearId}
+AND CLASS_NAME=$P{className}]]>
+	</queryString>
+	<field name="MINMOY" class="java.lang.Double"/>
+	<field name="MAXMOY" class="java.lang.Double"/>
+	<field name="AVGMOY" class="java.lang.Double"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="43" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="119" height="15" uuid="a2d07c59-fa9d-4c89-b69d-85b2e7599e62"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{maxMoy}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="14" width="119" height="15" uuid="b0d9766b-1361-4be6-b666-34c418de0b52"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{minMoy}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="28" width="119" height="15" uuid="2d33b926-95b8-4c81-b40c-705329681b85"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{avgMoy}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="119" y="14" width="47" height="15" forecolor="#FF0000" uuid="e13a00f7-94a4-417a-b67f-1e7a6aef62fc"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MINMOY}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="119" y="0" width="47" height="15" forecolor="#FF0000" uuid="4a921c97-743a-42dd-a9e7-9690923b84a2"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MAXMOY}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="119" y="28" width="47" height="15" forecolor="#FF0000" uuid="38eb7394-ee2a-4864-8ff4-0209a1ddf694"/>
+				<textElement>
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AVGMOY}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

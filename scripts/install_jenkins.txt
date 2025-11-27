@@ -1,0 +1,84 @@
+************Install JDK, mySQL and Tomcat ************
+1- Install Tomcat - apache-tomcat-9.0.0.M22.tar.gz
+	* Edit server.xml
+	* Edit startup.sh
+	* Edit shutdown.sh
+2- Install Java - jdk-8u131-linux-x64.tar.gz
+3- Install mysql
+ sudo yum remove mariadb*
+ sudo yum -y install http://dev.mysql.com/get/Downloads/MySQL-5.6/MySQL-server-5.6.6_m9-1.linux2.6.x86_64.rpm
+ sudo yum -y install http://dev.mysql.com/get/Downloads/MySQL-5.6/MySQL-client-5.6.6_m9-1.linux2.6.x86_64.rpm
+ sudo service mysql start
+ /usr/bin/mysqladmin -u root password admin
+ sudo service mysql stop
+ sudo service mysql start
+ 
+4-Enable tomcat admin 
+ a- add this to tomcat users
+ 
+ ....
+	<role rolename="manager-gui"/>
+	<user name="tomcat" password="tomcat9" roles="admin-gui,standard,manager-gui"/>
+</tomcat-users>
+
+ b- comment this in manager/META-INF/context.xml
+
+ <Context antiResourceLocking="false" privileged="true" >
+  <!--<Valve className="org.apache.catalina.valves.RemoteAddrValve"
+         allow="127\.\d+\.\d+\.\d+|::1|0:0:0:0:0:0:0:1" /> -->
+  <Manager sessionAttributeValueClassNameFilter="java\.lang\.(?:Boolean|Integer|Long|Number|String)|org\.apache\.catalina\.filters\.CsrfPreventionFilter\$LruCache(?:\$1)?|java\.util\.(?:Linked)?HashMap"/>
+</Context>
+
+c- Restart tomcat
+
+
+************Install jenkins *****************
+
+1. Before we do anything, we’re going to check that our operating system is up to date and install any outdated packages.
+#sudo yum -y update
+
+2. Jenkins requires Java 1.8. However, Amazon Linux comes preinstalled with Java 1.7. Let’s replace 1.7 with 1.8. We’re going to install Java 1.8 first to prevent any of our AWS CLI tools from being uninstalled due to the Java dependancy breaking.
+#sudo yum install java-1.8.0
+#sudo yum remove java-1.7.0-openjdk
+
+3. Verify Java is install
+#alternatives --config java
+#java -version
+#which java 
+
+cd /opt/
+wget --no-cookies --no-check-certificate --header "Cookie: gpw_e24=http%3A%2F%2Fwww.oracle.com%2F; oraclelicense=accept-securebackup-cookie" "https://download.oracle.com/otn-pub/java/jdk/8u201-b09/42970487e3af4f5aa5bca3f542482c60/jdk-8u201-linux-x64.tar.gz"
+tar xzf jdk-8u201-linux-x64.tar.gz
+
+4. We need to add the Jenkins repository so that yum knows where to install Jenkins from.
+#sudo wget -O /etc/yum.repos.d/jenkins.repo http://pkg.jenkins-ci.org/redhat/jenkins.repo
+
+5. Next, we’re adding the Jenkins GPG key to our trusted keys so that we’re able to install Jenkins, verifying that the files are being sourced from a trusted location.
+#sudo rpm --import http://pkg.jenkins-ci.org/redhat/jenkins-ci.org.key
+
+6. Great! We’ve prepared our environment with the required dependancies so we can now install Jenkins.
+#sudo yum install jenkins
+
+7. Let’s start the Jenkins service:
+#sudo service jenkins start
+8. If you want Jenkins to automatically start when your instance is started, we can use chkconfig to add Jenkins to our startup services.
+#sudo chkconfig --add jenkins
+
+9. All done! You can now access your Jenkins server using the public DNS on port 8080.
+http://{ec2-public-dns}:8080
+
+10. Login
+
+11. Install Maven Integration
+
+12. Install Deploy to Container plugin
+
+13. Install Git
+#sudo yum install git
+
+13. Install JDK et Maven dans Jenkins 
+
+14. Create project following this video : https://www.youtube.com/watch?v=OwTv1aN5BUo
+
+
+

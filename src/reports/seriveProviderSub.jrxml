@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="seriveProviderSub" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="3ccc7eab-0f0e-4aca-ba9a-2e078d071a6a">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="476"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="510"/>
+	<parameter name="dateDebut" class="java.lang.String"/>
+	<parameter name="dateFin" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT SUM(PS.BASE_SALARY) AS MONTANT_TOTAL
+FROM PAY_SLIP PS 
+INNER JOIN PERIODE P ON (PS.PERIODE_ID = P.PERIOD_ID) 
+INNER JOIN EMPLOYEE EM ON (PS.EMPLOYEE_ID = EM.EMPLOYEE_ID) 
+INNER JOIN PAIEMENT_MODE PM ON (PS.PAIEMENT_MODE_ID = PM.PAIEMENT_MODE_ID)
+INNER JOIN CONTRACT EC ON (EM.EMPLOYEE_ID = EC.EMPLOYEE_ID)
+LEFT JOIN DEPARTMENT ED ON (EM.DEPARTMENT_ID = ED.DEPARTMENT_ID)
+LEFT JOIN POSITION EP ON (EM.POSITION_ID = EP.POSITION_ID)
+INNER JOIN USERS EU ON (EM.USER_ID = EU.USER_ID) 
+WHERE EM.EMPLOYEE_TYPE IN ('STAGIAIRE','CONTRACTUEL') AND PS.STATUS = 1
+
+AND P.START_DATE = $P{dateDebut}  AND  P.END_DATE = $P{dateFin}]]>
+	</queryString>
+	<field name="MONTANT_TOTAL" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.label" value="MONTANT_TOTAL"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="36" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField pattern="#,##0">
+				<reportElement x="0" y="0" width="140" height="30" backcolor="#FCD5B4" uuid="aa356535-2375-47d7-94d3-a9ea9f9cac60">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MONTANT_TOTAL}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+</jasperReport>

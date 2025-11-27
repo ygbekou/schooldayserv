@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-01-21T05:26:25 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinSequenciel_rangMention" pageWidth="300" pageHeight="200" columnWidth="300" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="401238ff-22af-4e83-bd44-ebc468704625">
+	<property name="ireport.zoom" value="4.177248169415657"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<parameter name="courseId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT BEGIN_DATE, END_DATE, CL.NAME CLASSNAME,  CONCAT_WS(' ', FIRST_NAME, LAST_NAME) TEACHER,
+COUNT(DISTINCT SE.ENROLLMENT_ID) PARTICIPANTS FROM COURSE CR, CLASS CL, TEACHER TC, SENROLLMENT SE
+WHERE CL.CLASS_ID = CR.CLASS_ID
+AND TC.TEACHER_ID=CR.TEACHER_ID
+AND SE.CLASS_ID = CR.CLASS_ID
+AND CR.COURSE_ID=$P{courseId} 
+GROUP BY BEGIN_DATE, END_DATE, CL.NAME  ,  CONCAT_WS(' ', FIRST_NAME, LAST_NAME)]]>
+	</queryString>
+	<field name="BEGIN_DATE" class="java.util.Date"/>
+	<field name="END_DATE" class="java.util.Date"/>
+	<field name="CLASSNAME" class="java.lang.String"/>
+	<field name="TEACHER" class="java.lang.String"/>
+	<field name="PARTICIPANTS" class="java.lang.Long"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="80" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<staticText>
+				<reportElement x="0" y="0" width="120" height="16" uuid="da11eb1a-8a5f-4a0b-9738-934d1dab3db2"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[TYPE DE FORMATION]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="16" width="120" height="16" uuid="4a349c92-f6f4-4e1a-9b61-9f6cbf527223"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[DEBUT]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="32" width="120" height="16" uuid="a2ccd49f-d6ff-40fe-9199-c36824c3e95a"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[FIN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="48" width="120" height="16" uuid="8270ac40-b417-4cf8-889c-6b07c353556c"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[PARTICIPANTS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="64" width="120" height="16" uuid="0be8bdb0-0d1b-4df6-91b5-419135bf3737"/>
+				<box topPadding="1" leftPadding="1" bottomPadding="1" rightPadding="1">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[FORMATEUR]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="120" y="16" width="180" height="16" uuid="813441e8-f40a-4975-8a43-45c0f0ecc77a"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{BEGIN_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="120" y="48" width="180" height="16" uuid="f528c329-c7bf-4c8a-a819-0b54515e72b7"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{PARTICIPANTS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="120" y="0" width="180" height="16" uuid="ea898b2d-9ffd-4d92-aac0-f830c4e7072e"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{CLASSNAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="120" y="32" width="180" height="16" uuid="e8fda4f4-e572-496f-9567-cfd3717f0301"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{END_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="120" y="64" width="180" height="16" uuid="88058232-2bde-4f86-a1fc-bdc6841a084f"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{TEACHER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

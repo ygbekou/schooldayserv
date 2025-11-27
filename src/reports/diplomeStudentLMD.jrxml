@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="diplomeStudentLMD" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="0" uuid="849a167f-b90a-4dd1-9a88-ab8476325db5">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNETUNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="cycleId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[$P{cycleId}]]></defaultValueExpression>
+	</parameter>
+	<parameter name="matricule" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[WITH ENROLLMENT_INFO AS (
+    SELECT 
+        STD.MATRICULE,
+        MIN(LEFT(Y.NAME, 4)) AS START_YEAR,
+        MAX(RIGHT(Y.NAME, 4)) AS END_YEAR,
+        (
+            SELECT S.CLASS_ID
+            FROM SENROLLMENT S
+            INNER JOIN SCHOOLYEAR Y ON S.SCHOOLYEAR_ID = Y.SCHOOLYEAR_ID
+            WHERE S.STUDENT_ID = STD.STUDENT_ID
+            ORDER BY Y.SCHOOLYEAR_ID DESC
+            LIMIT 1
+        ) AS LAST_CLASS_ID
+    FROM SENROLLMENT S
+    INNER JOIN SCHOOLYEAR Y ON S.SCHOOLYEAR_ID = Y.SCHOOLYEAR_ID
+    INNER JOIN STUDENT STD ON STD.STUDENT_ID = S.STUDENT_ID
+    INNER JOIN CLASS CLSS ON CLSS.CLASS_ID = S.CLASS_ID
+    INNER JOIN LEVELS LVS ON LVS.LEVEL_ID = CLSS.LEVEL_ID
+    INNER JOIN COLLEGE CLGS ON CLGS.COLLEGE_ID = LVS.COLLEGE_ID
+    INNER JOIN CYCLE CYS ON CYS.CYCLE_ID = CLGS.CYCLE_ID
+    WHERE STD.MATRICULE = $P{matricule} AND CYS.CYCLE_ID = $P{cycleId}
+    GROUP BY STD.MATRICULE
+)
+SELECT 
+    ST.LAST_NAME AS LAST_NAME, 
+    ST.FIRST_NAME AS FIRST_NAME, 
+    U.BIRTH_DATE AS BIRTH_DATE, 
+    U.CITY_OF_BIRTH AS CITY_OF_BIRTH, 
+    U.SEX AS SEX,
+    CASE WHEN SEX = 'M' THEN 'Masculin'
+	ELSE 'Féminin'
+	END AS SEXE_DESCRIPTION,
+     CASE 
+        WHEN SEX = 'M' THEN 'Monsieur'
+        ELSE 'Mademoiselle'
+    END AS STUDENT_TITLE,
+    ST.MATRICULE AS MATRICULE, 
+    CY.CYCLE_ID AS CYCLE_ID,
+    CONCAT(EI.START_YEAR, ' - ', EI.END_YEAR) AS ANNEE_PERIODE,
+    CLG.OFFICIAL_NAME AS COLLEGE_OFFICIAL_NAME,
+    EI.START_YEAR AS PROMOTION,
+     DG.DEGREE_NUMBER AS DEGREE_NUMBER,
+    DG.BULLETIN_AVERAGE AS BULLETIN_AVERAGE,
+    DG.MENTION AS MENTION
+FROM STUDENT ST
+INNER JOIN USERS U ON ST.USER_ID = U.USER_ID
+INNER JOIN ENROLLMENT_INFO EI ON EI.MATRICULE = ST.MATRICULE
+INNER JOIN CLASS CL ON CL.CLASS_ID = EI.LAST_CLASS_ID
+INNER JOIN LEVELS LV ON LV.LEVEL_ID = CL.LEVEL_ID
+INNER JOIN COLLEGE CLG ON CLG.COLLEGE_ID = LV.COLLEGE_ID
+INNER JOIN CYCLE CY ON CY.CYCLE_ID = CLG.CYCLE_ID
+INNER JOIN DEGREE DG ON (DG.STUDENT_ID = ST.STUDENT_ID AND DG.CYCLE_ID = CY.CYCLE_ID)
+WHERE ST.MATRICULE =  $P{matricule} AND CY.CYCLE_ID = $P{cycleId};]]>
+	</queryString>
+	<field name="LAST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LAST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student"/>
+	</field>
+	<field name="FIRST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FIRST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student"/>
+	</field>
+	<field name="BIRTH_DATE" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.label" value="BIRTH_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="CITY_OF_BIRTH" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CITY_OF_BIRTH"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="SEX" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SEX"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="SEXE_DESCRIPTION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SEXE_DESCRIPTION"/>
+	</field>
+	<field name="STUDENT_TITLE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="STUDENT_TITLE"/>
+	</field>
+	<field name="MATRICULE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MATRICULE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student"/>
+	</field>
+	<field name="CYCLE_ID" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="CYCLE_ID"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cycle"/>
+	</field>
+	<field name="ANNEE_PERIODE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="ANNEE_PERIODE"/>
+	</field>
+	<field name="COLLEGE_OFFICIAL_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="COLLEGE_OFFICIAL_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="college"/>
+	</field>
+	<field name="PROMOTION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PROMOTION"/>
+	</field>
+	<field name="DEGREE_NUMBER" class="java.lang.String"/>
+	<field name="BULLETIN_AVERAGE" class="java.lang.String"/>
+	<field name="MENTION" class="java.lang.String"/>
+	<background>
+		<band height="507" splitType="Stretch">
+			<image scaleImage="RealSize">
+				<reportElement x="240" y="60" width="370" height="400" uuid="f0d61267-2162-44c1-8b28-a2adfa247bcc"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<title>
+		<band height="448" splitType="Stretch">
+			<textField pattern="d MMMM yyyy" isBlankWhenNull="true">
+				<reportElement x="554" y="375" width="154" height="15" isRemoveLineWhenBlank="true" uuid="8bb4e0dc-e31d-43b4-a7ef-57e1b720e3cb"/>
+				<textElement textAlignment="Left" verticalAlignment="Top" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Fait à Lomé, le "]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="100" y="320" width="50" height="16" uuid="b3b71129-23c4-4ca7-a68a-875b6562ee4a"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Domaine : ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="145" y="320" width="138" height="16" uuid="bde96dda-48f5-4c78-a78a-8fd3c8ccae51"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Science & Technologies]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="338" width="50" height="16" uuid="aff5c0fe-90bd-4f00-9899-894689d7df1d"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Spécialité :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="356" width="40" height="12" uuid="dc6edad1-0ad1-4eb6-a85a-0f672fa04ecc"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Mention :]]></text>
+			</staticText>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" x="144" y="356" width="80" height="12" forecolor="#000000" uuid="e981a9d7-2f33-4d17-a937-81a2e41d71e1"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MENTION}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="100" y="375" width="410" height="15" uuid="0b985a02-396c-45cb-ad6e-673144a998d9"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[En foi de quoi le présent diplôme lui est délivré pour servir et valoir ce que de droit.]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="130" y="239" width="250" height="17" isRemoveLineWhenBlank="true" uuid="9a71fe37-725e-4d7f-a772-8634c0824d73"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="152" y="255" width="250" height="20" isRemoveLineWhenBlank="true" uuid="961d019d-ac63-4eca-b9c7-72c30090e3a9"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="209" y="272" width="419" height="20" isRemoveLineWhenBlank="true" uuid="c4d5f130-8231-4fff-8b98-df04a6ab9e80"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.FRENCH).format($F{BIRTH_DATE})+ " à " + $F{CITY_OF_BIRTH}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="186" y="298" width="479" height="18" isRemoveLineWhenBlank="true" uuid="9b64331c-f755-4259-bc73-d97eeb2f1e31"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Au titre de l’année universitaire  "+$F{ANNEE_PERIODE}+" , promotion : "+$F{PROMOTION}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="554" y="238" width="56" height="14" uuid="cbfaf0d1-60a2-488b-bc58-e16d62c5890c"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[N° Matricule : ]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="612" y="237" width="90" height="16" isRemoveLineWhenBlank="true" uuid="f1c7c7b5-2e92-451a-9a96-e0b207915b48"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MATRICULE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="148" y="334" width="308" height="20" isRemoveLineWhenBlank="true" uuid="14edac6a-47e2-4c75-b5f3-5de798edb4bd"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COLLEGE_OFFICIAL_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="554" y="254" width="56" height="16" uuid="7cffd44b-1d83-4113-b6ce-568a3f51eb66"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[N° Diplôme :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="241" width="30" height="15" uuid="da708a35-9f1f-4d56-8182-de448643861c"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Nom :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="100" y="258" width="50" height="17" uuid="e5ce7338-f1dc-4f84-a530-dd290b211d24"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Prénom(s) :]]></text>
+			</staticText>
+			<textField>
+				<reportElement isPrintRepeatedValues="false" x="609" y="254" width="120" height="18" forecolor="#000000" uuid="b4ec4add-b4dc-4fee-9dba-9a6d3d60f891"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DEGREE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement positionType="Float" x="100" y="276" width="110" height="20" uuid="82cda21f-7ab2-4372-9336-dcf2dabfe7ae"/>
+				<textElement textAlignment="Left">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Date & lieu de naissance :]]></text>
+			</staticText>
+		</band>
+	</title>
+</jasperReport>

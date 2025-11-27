@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-07T00:39:45 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinAnnuel_summary" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="16cd2747-0c27-41d6-819b-fb90cbe4a067">
+	<property name="ireport.zoom" value="3.1384283767210057"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studentId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="termId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT GRADE_NAME, RANK_NBR, MARK, NBR_STUDENT, SMRY.DECISION FROM YEAR_SUMMARY SMRY,
+STUDENT ST WHERE ST.STUDENT_ID = SMRY.STUDENT_ID
+AND SCHOOLYEAR_ID= $P{yearId}
+AND ST.STUDENT_ID=$P{studentId}
+AND 1= (SELECT SHOW_FINAL_RANK FROM TERM WHERE TERM_ID=$P{termId})]]>
+	</queryString>
+	<field name="GRADE_NAME" class="java.lang.String"/>
+	<field name="RANK_NBR" class="java.lang.Integer"/>
+	<field name="MARK" class="java.lang.Double"/>
+	<field name="NBR_STUDENT" class="java.lang.Integer"/>
+	<field name="DECISION" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="43" splitType="Stretch">
+			<textField>
+				<reportElement x="29" y="14" width="19" height="15" forecolor="#FF0000" uuid="f0b61b85-f02c-4fed-b7c2-47e97e275308"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{RANK_NBR}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="67" y="14" width="21" height="15" forecolor="#FF0000" uuid="fe39a806-158a-4e69-b04f-fa1b2c794040"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NBR_STUDENT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00">
+				<reportElement x="100" y="0" width="32" height="15" forecolor="#FF0000" uuid="8704a13a-c18e-4b2f-ae28-01a07b213d63"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MARK}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="134" y="14" width="158" height="15" forecolor="#FF0000" uuid="f671dcaf-f1e4-42d6-9132-f3c4e8a96bf8"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GRADE_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="0" width="100" height="15" forecolor="#000000" uuid="9b482caf-f285-44f1-bdcc-5e901dbb5fdf"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{annualAvg}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="47" y="14" width="20" height="15" forecolor="#FF0000" uuid="523488a4-43a6-4922-ab30-09734c603b8d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{over}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="14" width="29" height="15" forecolor="#000000" uuid="c91bcc89-2de2-4040-aae2-d0a9a54621f3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{rank}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="47" y="29" width="209" height="14" forecolor="#FF0000" uuid="ac645576-fc26-43fa-847f-93603794e12e"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DECISION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="29" width="47" height="14" uuid="a1f9d4ee-8bf5-46ae-9908-214683e7d04d"/>
+				<textFieldExpression><![CDATA[$R{decision}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="131" y="0" width="45" height="15" forecolor="#FF0000" uuid="15956ca0-99c7-4883-bfee-2b27d6554b4d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{over20}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="90" y="14" width="44" height="15" forecolor="#000000" uuid="6efbd5fc-8b4b-4cf5-b4c7-a1030713267a"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{mention}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

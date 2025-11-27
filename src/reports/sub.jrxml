@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.8.0.final using JasperReports Library version 6.8.0-2ed8dfabb690ff337a5797129f2cd92902b0c87b  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sub" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c7c04c19-2cd2-433d-9322-83769909cddd">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter "/>
+	<queryString language="SQL">
+		<![CDATA[SELECT 
+SUM(PS.BASE_SALARY) AS MONTANT_TOTAL 
+FROM PAY_SLIP PS 
+INNER JOIN PERIODE P ON (PS.PERIODE_ID = P.PERIOD_ID)
+INNER JOIN EMPLOYEE EM ON (PS.EMPLOYEE_ID = EM.EMPLOYEE_ID)
+INNER JOIN PAIEMENT_MODE PM ON (PS.PAIEMENT_MODE_ID = PM.PAIEMENT_MODE_ID)
+INNER JOIN CONTRACT EC ON (EM.EMPLOYEE_ID = EC.EMPLOYEE_ID)
+INNER JOIN DEPARTMENT ED ON (EM.DEPARTMENT_ID = ED.DEPARTMENT_ID)
+INNER JOIN POSITION EP ON (EM.POSITION_ID = EP.POSITION_ID)
+WHERE EM.EMPLOYEE_TYPE IN ('STAGIAIRE','CONTRACTUEL')
+GROUP BY PS.PAY_SLIP_ID]]>
+	</queryString>
+	<field name="MONTANT_TOTAL" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.label" value="MONTANT_TOTAL"/>
+	</field>
+	<pageHeader>
+		<band height="20">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField>
+				<reportElement x="-20" y="0" width="150" height="20" uuid="f87695d3-63a9-49b0-8071-c2c6546d95c2"/>
+				<textFieldExpression><![CDATA[$F{MONTANT_TOTAL}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+</jasperReport>

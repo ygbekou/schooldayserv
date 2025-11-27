@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-15T22:42:43 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinSequenciel_trimminmaxavg" pageWidth="124" pageHeight="16" columnWidth="124" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="9a5d7766-81c6-421e-8c71-eac16d6f2c10">
+	<property name="ireport.zoom" value="3.1384283767210035"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="termIdQS" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT  AVG(BULL.MARK)  AVG_MARK,
+MAX(BULL.MARK) MAX_MARK,
+MIN(BULL.MARK) MIN_MARK
+FROM  BULLETIN BULL
+WHERE BULL.SCHOOLYEAR_ID= $P{yearId}
+AND BULL.TERM_ID=$P{termIdQS}
+AND BULL.CLASS_NAME=$P{className}]]>
+	</queryString>
+	<field name="AVG_MARK" class="java.lang.Double"/>
+	<field name="MAX_MARK" class="java.lang.Double"/>
+	<field name="MIN_MARK" class="java.lang.Double"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="16" splitType="Stretch">
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="0" y="0" width="41" height="16" uuid="0bbd4aba-335d-48bd-854d-0d261b7114c2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AVG_MARK}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="41" y="0" width="41" height="16" uuid="484e1872-14a8-4ccd-87d2-34ec2af00235"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MIN_MARK}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;-###0.00">
+				<reportElement x="83" y="0" width="41" height="16" uuid="457e045c-e522-45aa-9a78-01c7bf35b1e2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MAX_MARK}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="41" y="0" width="1" height="16" uuid="e06e9915-3130-4150-9442-1bff511fa098"/>
+			</line>
+			<line>
+				<reportElement x="83" y="0" width="1" height="16" uuid="fa31f239-4f66-4a2c-bcd6-3a2fd0665bbb"/>
+			</line>
+		</band>
+	</detail>
+</jasperReport>

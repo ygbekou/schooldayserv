@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-15T22:43:27 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinTrimestriel_schooling" pageWidth="802" pageHeight="555" orientation="Landscape" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d67e36a4-4dea-4c53-a37b-4d860bee5835">
+	<property name="ireport.zoom" value="1.3310000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="termIdQS" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="studentId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT E.NAME, COUNT(S.SCHOOLING_ID) NBR FROM EVENT_TYPE E LEFT OUTER JOIN SCHOOLING S
+ON (E.EVENT_TYPE_ID = S.EVENT_TYPE_ID AND S.TERM_ID=$P{termIdQS}
+AND S.STUDENT_ID =$P{studentId} 
+AND S.SCHOOLYEAR_ID= $P{yearId})
+WHERE E.SHOW_ON_GRADE_REPORT=1
+GROUP BY E.NAME]]>
+	</queryString>
+	<field name="NAME" class="java.lang.String"/>
+	<field name="NBR" class="java.lang.Long"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="12" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="111" height="12" uuid="c50e77e0-f85e-4922-8cb1-e847118dabd2"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="111" y="0" width="52" height="12" uuid="6e106150-de85-4ec9-9454-5ac984d86f98"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NBR}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

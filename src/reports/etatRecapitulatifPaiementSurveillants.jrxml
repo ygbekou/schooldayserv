@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.12.2.final using JasperReports Library version 6.12.2-75c5e90a222ab406e416cbf590a5397028a52de3  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="etatRecapitulatifPaiementSurveillants" pageWidth="900" pageHeight="1200" orientation="Landscape" columnWidth="860" leftMargin="20" rightMargin="20" topMargin="0" bottomMargin="0" uuid="e6b43337-3a64-4fcc-b83c-93190b3038c4">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="479"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="521"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNETUNIV"/>
+	<parameter name="idEvaluation" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My projects\\ipnetunivui\\src\\assets\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString language="SQL">
+		<![CDATA[SELECT E.EVALUATION_ID AS EVALUATION_ID, 
+DATE_FORMAT(E.START_DATE, '%d/%m/%Y') AS START_DATE, 
+DATE_FORMAT(E.END_DATE, '%d/%m/%Y') AS END_DATE, 
+E.WORDING AS WORDING, E.HOURLY_COST AS HOURLY_COST, 
+E.STATUS AS STATUS,
+CASE E.STATUS WHEN 0 THEN 'NON PAYE' WHEN 1 THEN 'PAYE' END AS ETAT,
+SY.NAME AS SCHOOLYEAR, SG.NAME AS SEMESTRE_GROUP, 
+CY.NAME AS CYCLE, ET.NAME AS EXAM_TYPE,
+S.SURVEILLANCE_ID AS SURVEILLANCE_ID, 
+S.TOTAL_HOURS AS TOTAL_HOURS_USER,
+CONCAT_WS(' ', U.LAST_NAME, U.MIDDLE_NAME, U.FIRST_NAME) AS NAME_USER, 
+U.PHONE AS PHONE
+FROM SURVEILLANCE S
+INNER JOIN EVALUATION E ON (S.EVALUATION_ID = E.EVALUATION_ID AND S.EVALUATION_ID = $P{idEvaluation}) 
+INNER JOIN USERS U ON (S.USER_ID = U.USER_ID) 
+INNER JOIN SCHOOLYEAR SY ON (E.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID)
+INNER JOIN SEMESTRE_GROUP SG ON (E.SEMESTRE_GROUP_ID = SG.SEMESTRE_GROUP_ID)
+INNER JOIN CYCLE CY ON (E.CYCLE_ID = CY.CYCLE_ID)
+INNER JOIN EXAM_TYPE ET ON (E.EXAM_TYPE_ID = ET.EXAM_TYPE_ID)]]>
+	</queryString>
+	<field name="EVALUATION_ID" class="java.lang.Long"/>
+	<field name="START_DATE" class="java.lang.String"/>
+	<field name="END_DATE" class="java.lang.String"/>
+	<field name="WORDING" class="java.lang.String"/>
+	<field name="HOURLY_COST" class="java.lang.Integer"/>
+	<field name="STATUS" class="java.lang.Integer"/>
+	<field name="ETAT" class="java.lang.String"/>
+	<field name="SCHOOLYEAR" class="java.lang.String"/>
+	<field name="SEMESTRE_GROUP" class="java.lang.String"/>
+	<field name="CYCLE" class="java.lang.String"/>
+	<field name="EXAM_TYPE" class="java.lang.String"/>
+	<field name="SURVEILLANCE_ID" class="java.lang.Long"/>
+	<field name="TOTAL_HOURS_USER" class="java.lang.Double"/>
+	<field name="NAME_USER" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<variable name="TOTAL_AMOUNTS_ALL_USERS" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{HOURLY_COST} * $F{TOTAL_HOURS_USER}]]></variableExpression>
+	</variable>
+	<group name="Groupe1">
+		<groupExpression><![CDATA[$V{COLUMN_NUMBER}]]></groupExpression>
+		<groupHeader>
+			<band height="224">
+				<frame>
+					<reportElement x="-1" y="19" width="861" height="130" uuid="a32b050f-55cf-4b6b-8984-2aae49bd27f1"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<line>
+						<reportElement x="-1" y="44" width="860" height="1" uuid="e14bfc91-1c55-49cb-b7eb-912caeb689d6">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</reportElement>
+						<graphicElement>
+							<pen lineWidth="2.0" lineStyle="Solid"/>
+						</graphicElement>
+					</line>
+					<textField>
+						<reportElement x="0" y="45" width="861" height="40" forecolor="#FF0000" uuid="7c1c533c-c546-42bf-8184-6a7eed83102a"/>
+						<box>
+							<pen lineWidth="0.0"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font fontName="Trebuchet MS" size="18" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA["ETAT RECAPTULATIF DE PAIEMENT DES SURVEILLANTS"]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement x="1" y="1" width="860" height="44" uuid="44d971d2-5e54-41e1-854d-44902492a6c1"/>
+						<box>
+							<pen lineWidth="0.0"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font fontName="Trebuchet MS" size="18" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{EXAM_TYPE} + " - " + $F{CYCLE}.toUpperCase() + " - " + $F{SEMESTRE_GROUP} + " - " + $F{SCHOOLYEAR}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement x="1" y="86" width="860" height="44" uuid="6716bfb4-df3a-4b3d-ba5e-2122b23dfbb4"/>
+						<box>
+							<pen lineWidth="0.0"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font fontName="Trebuchet MS" size="14" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA["Période du : " + $F{START_DATE} + " au " + $F{END_DATE}]]></textFieldExpression>
+					</textField>
+					<line>
+						<reportElement x="-1" y="87" width="860" height="1" uuid="cb992c6c-298a-4a98-a630-251141690e30">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+							<property name="com.jaspersoft.studio.unit.x" value="px"/>
+						</reportElement>
+						<graphicElement>
+							<pen lineWidth="2.0" lineStyle="Solid"/>
+						</graphicElement>
+					</line>
+				</frame>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="180" width="50" height="44" backcolor="#E6E6E6" uuid="a666ea40-f87d-4949-b3e5-92d73af30fcd"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["N°"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="620" y="180" width="101" height="44" backcolor="#E6E6E6" uuid="96ec88f8-8e6e-4a94-b54e-31951856acee"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["TAUX HORAIRE (EN F CFA)"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="380" y="180" width="160" height="44" backcolor="#E6E6E6" uuid="e53d6412-2960-4239-b0d9-1b1e3e03c603"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["TELEPHONE"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="540" y="180" width="80" height="44" backcolor="#E6E6E6" uuid="e942406c-86e3-40a6-9d9b-20240c52f5cc">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["TOTAL D'HEURES"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="50" y="180" width="330" height="44" backcolor="#E6E6E6" uuid="72e871d1-21c6-4b01-8dd6-01c237ba4018"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["NOMS DES SURVEILLANTS"]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="721" y="180" width="139" height="44" backcolor="#E6E6E6" uuid="fa9241a6-34b8-40ae-88ef-543d92934071"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["MONTANT A PAYER (EN F CFA)"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="172">
+				<textField>
+					<reportElement mode="Opaque" x="0" y="-2" width="721" height="41" forecolor="#000000" backcolor="#FCD5B4" uuid="2082d6f2-ea3a-4303-9810-84aecb47f880"/>
+					<box>
+						<pen lineWidth="2.0" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="18" isBold="true" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["MONTANT TOTAL A PAYER"]]></textFieldExpression>
+				</textField>
+				<textField pattern="d MMMM yyyy">
+					<reportElement mode="Transparent" x="580" y="60" width="130" height="20" backcolor="#FFFFFF" uuid="7f6a78a5-6987-443c-8a71-ca7659574876"/>
+					<textElement textAlignment="Right">
+						<font fontName="Trebuchet MS" size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Lomé, le "]]></textFieldExpression>
+				</textField>
+				<textField pattern="d MMMM yyyy">
+					<reportElement mode="Transparent" x="710" y="60" width="149" height="20" backcolor="#FFFFFF" uuid="61070fd5-5856-48d4-85db-dba3b09a9698"/>
+					<textElement textAlignment="Right">
+						<font fontName="Trebuchet MS" size="14" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="619" y="90" width="238" height="20" backcolor="#FFFFFF" uuid="23608fcc-7106-4e99-8f09-0afc151436f3"/>
+					<textElement textAlignment="Right">
+						<font fontName="Trebuchet MS" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Le Directeur Général]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="619" y="150" width="238" height="19" backcolor="#FFFFFF" uuid="f1f52442-7e88-48a9-9816-7eac575cda87"/>
+					<textElement textAlignment="Right">
+						<font fontName="Trebuchet MS" size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Pawou P. BATANA]]></text>
+				</staticText>
+				<textField pattern="#,##0">
+					<reportElement mode="Opaque" x="721" y="-2" width="139" height="41" backcolor="#FCD5B4" uuid="53446a93-9652-4076-98fc-104bf19e6dd2"/>
+					<box rightPadding="5">
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="18" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{TOTAL_AMOUNTS_ALL_USERS}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="420" y="90" width="129" height="20" backcolor="#FFFFFF" uuid="7649ebcf-bbe4-43d5-bd08-d9c0f863d6ef"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[SG]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="80" y="90" width="158" height="20" backcolor="#FFFFFF" uuid="3e9e093d-2bfd-4837-8eaf-1d24a1d6fb8d"/>
+					<textElement textAlignment="Left">
+						<font fontName="Trebuchet MS" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[DEP]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="8" splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="95" splitType="Stretch">
+			<image>
+				<reportElement x="0" y="12" width="230" height="70" uuid="73867a0f-1379-4704-aef9-609a6a70f2a2"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR}+"logo.png"]]></imageExpression>
+			</image>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="46" splitType="Stretch">
+			<textField pattern="#,##0">
+				<reportElement x="620" y="0" width="101" height="46" uuid="3a92f23f-9ed2-47d6-ba91-9df1f5f89b85">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5ba16680-d1fc-4070-b1bb-1c8c47f435bb"/>
+				</reportElement>
+				<box rightPadding="5">
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{HOURLY_COST}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="0" y="0" width="50" height="46" backcolor="#FCD5B4" uuid="9131c0f5-e0a2-46d7-b5a4-7bc628a03c03"/>
+				<box>
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Groupe1_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="50" y="0" width="330" height="46" uuid="87d8e6ce-fb87-4ced-ba26-fd6627976437">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="82560d29-7451-4318-ac32-cc2e33d4c099"/>
+				</reportElement>
+				<box leftPadding="5">
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NAME_USER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="380" y="0" width="160" height="46" uuid="66082c68-b4cd-4101-b618-c94b943fa893">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="82560d29-7451-4318-ac32-cc2e33d4c099"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PHONE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="539" y="0" width="81" height="46" uuid="38b5f14b-5a64-4006-b23d-a452da136cec">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="82560d29-7451-4318-ac32-cc2e33d4c099"/>
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<box rightPadding="5">
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TOTAL_HOURS_USER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="721" y="0" width="139" height="46" uuid="23c92172-d21e-46bf-9be6-b8f52a4591f8">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5ba16680-d1fc-4070-b1bb-1c8c47f435bb"/>
+				</reportElement>
+				<box rightPadding="5">
+					<pen lineWidth="2.0"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS" size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{HOURLY_COST} * $F{TOTAL_HOURS_USER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="9" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="43" splitType="Stretch">
+			<textField>
+				<reportElement x="569" y="10" width="231" height="21" uuid="5c109a94-fe67-4f68-b9d7-e0c6c8300853"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Trebuchet MS"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="4" splitType="Stretch"/>
+	</summary>
+</jasperReport>

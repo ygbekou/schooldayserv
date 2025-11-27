@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-09T00:30:18 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="StatistiquesParEcole_graph" pageWidth="750" pageHeight="550" orientation="Landscape" columnWidth="750" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="676f1609-6d88-452d-80e0-b6f3cb892e1b">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="levelName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT SC.SCHOOL_ID,SC.NAME SCHOOLNAME, SY.DESCRIPTION SCHOOLYEAR, LVL.NAME LEVELNAME, SB.CODE SUBJECTNAME,
+AVG(BULL.AVERAGE_MARK*SC.BAREM_PRIMAIRE/MAX_MARK) AVERAGEMARK,
+MIN(BULL.AVERAGE_MARK*SC.BAREM_PRIMAIRE/MAX_MARK) MINMARK,
+MAX(BULL.AVERAGE_MARK*SC.BAREM_PRIMAIRE/MAX_MARK) MAXMARK,
+SUM(CASE WHEN (BULL.AVERAGE_MARK*SC.BAREM_PRIMAIRE/MAX_MARK)>=SC.BAREM_PRIMAIRE/2 THEN 1 ELSE 0 END ) PASSED,
+SUM(CASE WHEN (BULL.AVERAGE_MARK*SC.BAREM_PRIMAIRE/MAX_MARK)<SC.BAREM_PRIMAIRE/2 THEN 1 ELSE 0 END ) FAILED
+FROM  AVERAGES BULL,LEVELS LVL,  SCHOOLYEAR SY, SUBJECT SB, SCHOOL SC
+WHERE BULL.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID
+AND BULL.LEVEL_ID  = LVL.LEVEL_ID
+AND BULL.SUBJECT_ID = SB.SUBJECT_ID 
+AND LVL.NAME=$P{levelName}
+AND BULL.SCHOOLYEAR_ID=$P{yearId}
+GROUP BY SC.SCHOOL_ID, SY.DESCRIPTION,SC.NAME, LVL.NAME, SB.CODE]]>
+	</queryString>
+	<field name="SCHOOL_ID" class="java.lang.Integer"/>
+	<field name="SCHOOLNAME" class="java.lang.String"/>
+	<field name="SCHOOLYEAR" class="java.lang.String"/>
+	<field name="LEVELNAME" class="java.lang.String"/>
+	<field name="SUBJECTNAME" class="java.lang.String"/>
+	<field name="AVERAGEMARK" class="java.lang.Double"/>
+	<field name="MINMARK" class="java.lang.Double"/>
+	<field name="MAXMARK" class="java.lang.Double"/>
+	<field name="PASSED" class="java.lang.Long"/>
+	<field name="FAILED" class="java.lang.Long"/>
+	<sortField name="AVERAGEMARK" order="Descending"/>
+	<sortField name="SCHOOLNAME"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="430" splitType="Stretch">
+			<lineChart>
+				<chart theme="aegean">
+					<reportElement x="3" y="4" width="745" height="197" uuid="a3a15581-fdb4-470c-b267-34cb05f828d8"/>
+					<chartTitle/>
+					<chartSubtitle/>
+					<chartLegend position="Bottom"/>
+				</chart>
+				<categoryDataset>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{avg}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{SUBJECTNAME}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{AVERAGEMARK}]]></valueExpression>
+					</categorySeries>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{lowestAvgs}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{SUBJECTNAME}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{MINMARK}]]></valueExpression>
+					</categorySeries>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{highestAvgs}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{SUBJECTNAME}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{MAXMARK}]]></valueExpression>
+					</categorySeries>
+				</categoryDataset>
+				<linePlot>
+					<plot labelRotation="-5.0"/>
+					<categoryAxisFormat labelRotation="-5.0">
+						<axisFormat/>
+					</categoryAxisFormat>
+					<valueAxisFormat>
+						<axisFormat/>
+					</valueAxisFormat>
+				</linePlot>
+			</lineChart>
+			<lineChart>
+				<chart theme="aegean">
+					<reportElement x="3" y="208" width="745" height="212" uuid="e497e3d6-9f99-46fa-aee1-81bedde5be98"/>
+					<chartTitle/>
+					<chartSubtitle/>
+					<chartLegend position="Bottom"/>
+				</chart>
+				<categoryDataset>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{successRate}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{SUBJECTNAME}]]></categoryExpression>
+						<valueExpression><![CDATA[100.0*$F{PASSED}/($F{PASSED}+$F{FAILED})]]></valueExpression>
+					</categorySeries>
+				</categoryDataset>
+				<linePlot>
+					<plot labelRotation="-5.0"/>
+					<categoryAxisFormat labelRotation="-5.0">
+						<axisFormat/>
+					</categoryAxisFormat>
+					<valueAxisFormat>
+						<axisFormat/>
+					</valueAxisFormat>
+				</linePlot>
+			</lineChart>
+		</band>
+	</summary>
+</jasperReport>

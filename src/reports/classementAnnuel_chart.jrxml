@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-06-04T01:09:38 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="resultatTrimestriel_chart" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="db75d8af-b36e-4764-a6d8-24d7461c3505">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<parameter name="className" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT CASE WHEN GRADE_NAME IS NULL THEN 'INCONNU' ELSE GRADE_NAME END GRADE_NAME, COUNT(*) NBR FROM YEAR_SUMMARY WHERE
+CLASS_NAME =$P{className}  
+AND SCHOOLYEAR_ID=$P{yearId}
+GROUP BY CASE WHEN GRADE_NAME IS NULL THEN 'INCONNU' ELSE GRADE_NAME END]]>
+	</queryString>
+	<field name="GRADE_NAME" class="java.lang.String"/>
+	<field name="NBR" class="java.lang.Long"/>
+	<group name="GRADE_NAME">
+		<groupExpression><![CDATA[$F{GRADE_NAME}]]></groupExpression>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="135">
+			<bar3DChart>
+				<chart isShowLegend="false" theme="aegean">
+					<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="0" y="0" width="555" height="135" uuid="0a66981e-fcd5-469e-8df8-120faf018b1c"/>
+					<chartTitle/>
+					<chartSubtitle/>
+					<chartLegend position="Top"/>
+				</chart>
+				<categoryDataset>
+					<categorySeries>
+						<seriesExpression><![CDATA["Statistiques"]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{GRADE_NAME}+"("+$F{NBR}+")"]]></categoryExpression>
+						<valueExpression><![CDATA[$F{NBR}]]></valueExpression>
+					</categorySeries>
+				</categoryDataset>
+				<bar3DPlot isShowLabels="false">
+					<plot labelRotation="15.0">
+						<seriesColor seriesOrder="0" color="#CCCCCC"/>
+						<seriesColor seriesOrder="1" color="#CCCCFF"/>
+						<seriesColor seriesOrder="2" color="#FFCCCC"/>
+						<seriesColor seriesOrder="3" color="#DAB45B"/>
+						<seriesColor seriesOrder="4" color="#B2B1B2"/>
+						<seriesColor seriesOrder="5" color="#276CD5"/>
+						<seriesColor seriesOrder="6" color="#4AFA55"/>
+						<seriesColor seriesOrder="7" color="#31E3E9"/>
+						<seriesColor seriesOrder="8" color="#B5A5C3"/>
+						<seriesColor seriesOrder="9" color="#0F8864"/>
+						<seriesColor seriesOrder="10" color="#256244"/>
+						<seriesColor seriesOrder="11" color="#CE9E7C"/>
+					</plot>
+					<itemLabel color="#000000" backgroundColor="#FFFFFF"/>
+					<categoryAxisFormat labelRotation="15.0">
+						<axisFormat/>
+					</categoryAxisFormat>
+					<valueAxisFormat>
+						<axisFormat/>
+					</valueAxisFormat>
+				</bar3DPlot>
+			</bar3DChart>
+		</band>
+	</summary>
+</jasperReport>

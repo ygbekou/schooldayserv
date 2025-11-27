@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinSequenciel" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="41c96681-b514-4adb-9cee-d5837af9cd24">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="95"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="c80ced2b-217d-4594-b931-afaef51324b9">
+		<queryString>
+			<![CDATA[SELECT logo, report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="logo" class="java.io.InputStream"/>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="letterId" class="java.lang.Long"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT LC.LETTER_CONTENT_ID, LNR.LETTER_NUMERO_REF_ID, LO.LETTER_OBJECT_ID,
+AN.ACCOUNT_NUMBER_ID, C.CIVILITY_ID, CONCAT_WS('',LC.AMOUNT_IN_LETTER,'.')AMOUNT_IN_LETTER , LNR.NAME REFERENCE, LO.NAME OBJECT, AN.NUMBER, 
+C.NAME CIVILITY, SB.NAME, CONCAT_WS('',C.NAME, ',') CIVILITYCO,
+CASE SB.NAME  WHEN 'ORABANK' THEN 'D\'ORABANK' WHEN 'Union Togolaise de Banque' 
+THEN 'De l\'Union Togolaise de Banque' ELSE CONCAT_WS(' ','De',SB.NAME) END  BANK
+FROM SOCIETY_BANK SB, LETTER_NUMERO_REF LNR, LETTER_OBJECT LO, CIVILITY C, ACCOUNT_NUMBER AN, 
+LETTER_CONTENT LC WHERE SB.SOCIETY_BANK_ID = AN.SOCIETY_BANK_ID AND AN.ACCOUNT_NUMBER_ID = LC.ACCOUNT_NUMBER_ID 
+AND LC.LETTER_NUMERO_REF_ID = LNR.LETTER_NUMERO_REF_ID AND LC.LETTER_OBJECT_ID = LO.LETTER_OBJECT_ID AND LC.CIVILITY_ID = C.CIVILITY_ID
+AND LC.LETTER_CONTENT_ID = $P{letterId}]]>
+	</queryString>
+	<field name="LETTER_CONTENT_ID" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.label" value="LETTER_CONTENT_ID"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="letter_content"/>
+	</field>
+	<field name="LETTER_NUMERO_REF_ID" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.label" value="LETTER_NUMERO_REF_ID"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="letter_numero_ref"/>
+	</field>
+	<field name="LETTER_OBJECT_ID" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.label" value="LETTER_OBJECT_ID"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="letter_object"/>
+	</field>
+	<field name="ACCOUNT_NUMBER_ID" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.label" value="ACCOUNT_NUMBER_ID"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_number"/>
+	</field>
+	<field name="CIVILITY_ID" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.label" value="CIVILITY_ID"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="civility"/>
+	</field>
+	<field name="AMOUNT_IN_LETTER" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="AMOUNT_IN_LETTER"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="letter_content"/>
+	</field>
+	<field name="REFERENCE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="REFERENCE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="letter_numero_ref"/>
+	</field>
+	<field name="OBJECT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="OBJECT"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="letter_object"/>
+	</field>
+	<field name="NUMBER" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="NUMBER"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="account_number"/>
+	</field>
+	<field name="CIVILITY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CIVILITY"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="civility"/>
+	</field>
+	<field name="NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="society_bank"/>
+	</field>
+	<field name="CIVILITYCO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CIVILITYCO"/>
+	</field>
+	<field name="BANK" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="BANK"/>
+	</field>
+	<background>
+		<band height="752" splitType="Stretch">
+			<image>
+				<reportElement stretchType="ElementGroupBottom" x="21" y="110" width="509" height="500" uuid="17bc6ebb-bf74-4c4b-99c4-b329878c7675"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<columnHeader>
+		<band height="554" splitType="Stretch">
+			<staticText>
+				<reportElement x="336" y="101" width="232" height="14" uuid="9119577e-f4e2-4852-a972-f71dd1bd01ff"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="false"/>
+				</textElement>
+				<text><![CDATA[A]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="16" y="160" width="64" height="14" uuid="c82e53e6-a62e-4b2b-bdba-c3c0a025b188"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[N/Réf :]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="60" y="160" width="488" height="14" uuid="2c9a1ad3-19bc-453a-bb5b-51c3492f68fa"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REFERENCE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="16" y="175" width="64" height="14" uuid="59f4cb08-0ce8-48af-9a8d-6311ee78beed"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Objet:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="60" y="175" width="480" height="14" uuid="3135c8a4-2595-46d7-bf19-921294a579d3"/>
+				<textElement>
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{OBJECT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="16" y="210" width="554" height="14" uuid="18720eed-c5d1-4a6c-8db7-20949ae4cc70"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[Nous venons par la présente, vous demander de procéder par un virement  par le débit de notre]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="280" y="360" width="125" height="14" uuid="030f753f-e9b6-470d-a41a-2b38cae7056c"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fait  à Lomé,  le ]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="360" y="360" width="172" height="14" uuid="003421ae-2e67-484a-a460-c3687ed03fe7"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="280" y="390" width="152" height="14" uuid="f758c9b8-34e6-4260-a060-9cd8c49bbccd"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Le  Directeur Général]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="336" y="114" width="232" height="14" uuid="8b256eec-ce20-4113-bb19-3cdcdc573f42"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CIVILITY}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="336" y="127" width="232" height="14" uuid="184a5640-f9c2-4ec3-8b30-22c32608aeee"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BANK}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="336" y="140" width="232" height="14" uuid="3627d4c6-98aa-4af0-a540-f6da1fac6918"/>
+				<textElement>
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[Lomé, Togo]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="16" y="192" width="554" height="14" uuid="cc03d93d-3600-410d-a568-5d3c9e9a14df"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CIVILITYCO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="80" y="225" width="170" height="14" uuid="4580ed0d-013c-4775-876d-595ad6a80264"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="250" y="225" width="318" height="14" uuid="61b5378f-7242-4535-a0da-3c4cdaea7b85"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[ouvert dans vos livres, le salaire du personnel de la société ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="16" y="240" width="364" height="14" uuid="8493bbfa-3512-4989-95fa-d4992a117c93"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[société IPNET EXPERTS SA, dont le montant total s'élève à  :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="16" y="258" width="554" height="14" uuid="537836b4-ce0f-4f6b-8fcf-af83bb84d803"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AMOUNT_IN_LETTER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="16" y="274" width="552" height="28" uuid="7d7946fb-f5cd-4838-b509-ba398ade4f51"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[Les noms, les numéros et le salaire des employés de la société se trouvent sur les listes jointes, suivant les banques.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="280" y="470" width="225" height="14" uuid="edbe5eb1-e601-4c2e-81eb-fa75200ddf25"/>
+				<textElement>
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pawou P. BATANA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="16" y="308" width="552" height="14" uuid="44c2abc2-3dc4-4402-9e17-1924167955f1"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[En vous réitérant nos remerciements, nous vous prions de bien vouloir agréer, Monsieur le ]]></text>
+			</staticText>
+			<line direction="BottomUp">
+				<reportElement x="280" y="485" width="100" height="1" uuid="123f87c1-a2a4-4259-ab2d-1d6fa818baa2"/>
+			</line>
+			<staticText>
+				<reportElement x="16" y="325" width="552" height="14" uuid="f185fa26-44bd-4c68-9add-4f7c98a0c99d"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[Directeur Général, l’expression de nos considérations distinguées.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="16" y="225" width="74" height="14" uuid="f7580d08-abcd-4f7b-8437-28b8988a4bbd"/>
+				<textElement>
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[compte N°]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+</jasperReport>

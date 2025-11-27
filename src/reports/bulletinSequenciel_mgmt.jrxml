@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-08T02:31:26 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="bulletinSequenciel_mgmt" pageWidth="440" pageHeight="54" columnWidth="440" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="7e508d86-4c34-4354-aebd-05809f4d0200">
+	<property name="ireport.zoom" value="1.771561000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT CONCAT_WS(' ',TC.LAST_NAME,TC.MIDDLE_NAME, TC.FIRST_NAME) TEACHER, SC.INSPECTOR, DIRECTOR
+FROM TEACHER TC, CLASS CL, SCHOOL SC
+WHERE CL.RESPONSIBLE_TEACHER_ID=TC.TEACHER_ID 
+AND CL.NAME=$P{className}]]>
+	</queryString>
+	<field name="TEACHER" class="java.lang.String"/>
+	<field name="INSPECTOR" class="java.lang.String"/>
+	<field name="DIRECTOR" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="54" splitType="Stretch">
+			<textField>
+				<reportElement x="192" y="33" width="131" height="20" uuid="8f9485a6-1109-425a-8841-a2f5891358ea"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DIRECTOR}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="72" y="33" width="120" height="20" uuid="0ec319f8-806e-44bc-b357-ece0252fb778"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TEACHER}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="192" y="0" width="131" height="20" uuid="d20121fb-b51d-4738-b866-da0de826a726"/>
+				<textElement>
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{theDirector}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="72" y="0" width="114" height="20" uuid="81283ad2-6c8d-49d0-90d7-8c051b0aaff9"/>
+				<textElement>
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{titulaire}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

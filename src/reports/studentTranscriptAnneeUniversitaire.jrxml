@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="studentTranscriptAnneeUniversitaire" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e4ded39b-ab26-446b-b9c8-4f732445c408">
+	<property name="ireport.zoom" value="2.143588810000003"/>
+	<property name="ireport.x" value="47"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="matricule" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT CASE WHEN T.NAME = 1 OR T.NAME = 2 THEN 'PREMIERE ANNEE DE LICENCE'
+WHEN T.NAME = 3 OR T.NAME = 4 THEN 'DEUXIEME ANNEE DE LICENCE' 
+WHEN T.NAME = 5 OR T.NAME = 6 THEN 'TROISIEME ANNEE DE LICENCE' END NIVEAUUNIVERSITAIRE
+ FROM STUDENT_TRANSCRIPT ST INNER JOIN COURSE CS ON(ST.COURSE_ID = CS.COURSE_ID)
+INNER JOIN TERM T ON (T.TERM_ID = CS.TERM_ID) 
+WHERE ST.MATRICULE = $P{matricule}
+ORDER BY T.NAME DESC LIMIT 0,1]]>
+	</queryString>
+	<field name="NIVEAUUNIVERSITAIRE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="NIVEAUUNIVERSITAIRE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="term"/>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="233" height="17" uuid="d7238eca-16ed-4f1e-b9ca-4d13cfae34c4"/>
+				<textElement markup="html">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{NIVEAUUNIVERSITAIRE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+</jasperReport>

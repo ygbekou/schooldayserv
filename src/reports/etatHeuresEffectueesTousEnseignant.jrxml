@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="etatHeuresEffectueesTousEnseignant" pageWidth="595" pageHeight="842" whenNoDataType="NoPages" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20" uuid="b7513c71-5dfa-41dd-a9d2-f3c54a28c416">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<parameter name="monthId" class="java.lang.Long"/>
+	<parameter name="dateDebut" class="java.lang.String"/>
+	<parameter name="dateFin" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT RSU.LAST_NAME,RSU.FIRST_NAME,IFNULL(TEACHER_TYPE, "---") AS TEACHER_TYPE,RSU.MATRICULE,
+CONCAT(LPAD(FLOOR(IFNULL(SUM(RSU.HOURS), 0)),2,'0'),'h ',LPAD(MOD((IFNULL(SUM(RSU.HOURS), 0)*60),60),2,'0'),'min') AS HOURS,
+RSU.START,SBJ.CODE AS SUBJECT_CODE,
+RSU.END,SBJ.NAME AS SUBJECT_NAME,SUM(RSU.HOURS),SY.NAME AS SY_NAME,CL.NAME AS CLASS_NAME,SY.SCHOOLYEAR_ID,
+RSU.TIME_SHEET_DATE,(SELECT NAME FROM MONTH WHERE  MONTH_ID = $P{monthId} LIMIT 1) AS MONTH_NAME,
+DATE_FORMAT(RSU.TIME_SHEET_DATE, '%D/%m/%Y') AS TSD_TIME_SHEET_DATE,
+
+
+IFNULL((SELECT CONCAT(FLOOR((SUM(THC.HOURS))),'h ',ROUND(MOD((SUM(THC.HOURS*60)),60)),'min')
+FROM
+(SELECT TSDA.HOURS, TCHER.TEACHER_ID
+FROM TIME_SHEET_ENTRY_DETAIL TSDA 
+INNER JOIN TIME_SHEET_ENTRY TSEA ON TSDA.TIME_SHEET_ENTRY_ID = TSEA.TIME_SHEET_ENTRY_ID 
+INNER JOIN COURSE C ON TSEA.COURSE_ID = C.COURSE_ID 
+INNER JOIN TEACHER TCHER ON TSEA.TEACHER_ID = TCHER.TEACHER_ID 
+WHERE DATE_FORMAT(TSDA.TIME_SHEET_DATE, '%m')=$P{monthId} 
+AND C.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY TSDA.CICO_ID, C.SUBJECT_ID) THC 
+WHERE THC.TEACHER_ID = RSU.TEACHER_ID) 
+, 0) AS TOTAL_HOURS, 
+
+IFNULL((SELECT SUM(THC.HOURS)
+FROM
+(SELECT TSDA.HOURS, TCHER.TEACHER_ID
+FROM TIME_SHEET_ENTRY_DETAIL TSDA 
+INNER JOIN TIME_SHEET_ENTRY TSEA ON TSDA.TIME_SHEET_ENTRY_ID = TSEA.TIME_SHEET_ENTRY_ID 
+INNER JOIN COURSE C ON TSEA.COURSE_ID = C.COURSE_ID 
+INNER JOIN TEACHER TCHER ON TSEA.TEACHER_ID = TCHER.TEACHER_ID 
+WHERE DATE_FORMAT(TSDA.TIME_SHEET_DATE, '%m')=$P{monthId} 
+AND C.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY TSDA.CICO_ID, C.SUBJECT_ID) THC 
+WHERE THC.TEACHER_ID = RSU.TEACHER_ID) 
+, 0) AS TOTAL_HOURS_NO_CONVERT, 
+
+RSU.TERM_NAME TERM_NAME 
+
+
+
+FROM (SELECT TSD.HOURS, TSD.CICO_ID, TSD.TIME_SHEET_ENTRY_ID, TCHER.TEACHER_ID, TCHER.LAST_NAME, TCHER.FIRST_NAME, 
+TSE.COURSE_ID, CSE.SUBJECT_ID, CSE.CLASS_ID, CSE.SCHOOLYEAR_ID, 
+TCHER.TEACHER_TYPE, TCHER.LEVEL, TSET.TIME_SHEET_ENTRY_TYPE_ID, TSET.NAME AS TIME_SHEET_ENTRY_TYPE_NAME, 
+CONCAT(DATE_FORMAT(TSD.START_TIME, '%H'), 'h ', DATE_FORMAT(TSD.START_TIME, '%i'), 'min') AS START,
+IFNULL(CONCAT(DATE_FORMAT(TSD.END_TIME, '%H'), 'h ', DATE_FORMAT(TSD.END_TIME, '%i'), 'min'), '00h 00min') AS END, 
+TSD.TIME_SHEET_DATE, TCHER.MATRICULE, 
+TM.NAME TERM_NAME   
+FROM TIME_SHEET_ENTRY_DETAIL TSD 
+INNER JOIN TIME_SHEET_ENTRY TSE ON TSD.TIME_SHEET_ENTRY_ID = TSE.TIME_SHEET_ENTRY_ID 
+INNER JOIN TIME_SHEET_ENTRY_TYPE TSET ON TSD.TIME_SHEET_ENTRY_TYPE_ID = TSET.TIME_SHEET_ENTRY_TYPE_ID 
+INNER JOIN TEACHER TCHER ON TSE.TEACHER_ID = TCHER.TEACHER_ID 
+INNER JOIN COURSE CSE ON TSE.COURSE_ID = CSE.COURSE_ID 
+INNER JOIN TERM TM ON CSE.TERM_ID = TM.TERM_ID 
+INNER JOIN SCHOOLYEAR SY ON CSE.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID AND SY.SCHOOLYEAR_ID = $P{yearId} 
+WHERE DATE_FORMAT(TSD.TIME_SHEET_DATE, '%m')=$P{monthId} 
+GROUP BY TSD.CICO_ID, CSE.SUBJECT_ID) RSU 
+INNER JOIN SUBJECT SBJ ON RSU.SUBJECT_ID = SBJ.SUBJECT_ID 
+INNER JOIN CLASS CL ON RSU.CLASS_ID = CL.CLASS_ID 
+INNER JOIN SCHOOLYEAR SY ON RSU.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID AND SY.SCHOOLYEAR_ID = $P{yearId} 
+GROUP BY RSU.TEACHER_ID, SBJ.CODE, RSU.TIME_SHEET_DATE,RSU.START,RSU.END 
+ORDER BY TEACHER_TYPE, RSU.LAST_NAME,RSU.FIRST_NAME, TERM_NAME, SBJ.NAME, RSU.TIME_SHEET_DATE, RSU.START]]>
+	</queryString>
+	<field name="LAST_NAME" class="java.lang.String"/>
+	<field name="FIRST_NAME" class="java.lang.String"/>
+	<field name="TEACHER_TYPE" class="java.lang.String"/>
+	<field name="MATRICULE" class="java.lang.String"/>
+	<field name="hours" class="java.lang.String"/>
+	<field name="START" class="java.lang.String"/>
+	<field name="END" class="java.lang.String"/>
+	<field name="SUBJECT_NAME" class="java.lang.String"/>
+	<field name="SUBJECT_CODE" class="java.lang.String"/>
+	<field name="TOTAL_HOURS" class="java.lang.String"/>
+	<field name="TOTAL_HOURS_NO_CONVERT" class="java.lang.Double"/>
+	<field name="sy_name" class="java.lang.String"/>
+	<field name="TSD_TIME_SHEET_DATE" class="java.lang.String"/>
+	<field name="class_name" class="java.lang.String"/>
+	<field name="schoolyear_id" class="java.lang.Integer"/>
+	<field name="TIME_SHEET_DATE" class="java.sql.Date"/>
+	<field name="month_name" class="java.lang.String"/>
+	<field name="TERM_NAME" class="java.lang.String"/>
+	<group name="groupe_matricule">
+		<groupExpression><![CDATA[$F{MATRICULE}]]></groupExpression>
+		<groupHeader>
+			<band height="157" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText-1" x="0" y="4" width="535" height="30" forecolor="#FF3300" uuid="7f54a0fd-e2cb-4d80-add3-6e2e8a268928"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true" isUnderline="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[ETAT INDIVIDUEL HEURES INTERVENTIONS POUR LES ENSEIGNANTS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-2" x="2" y="50" width="103" height="20" uuid="80d8ce8e-03fa-4135-b0b5-282bb5235634"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[NOM :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-3" x="2" y="74" width="103" height="20" uuid="027a2e5d-94ae-4262-b356-c0b024996bcd"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[PRENOM(S) :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-4" x="2" y="96" width="103" height="20" uuid="4020bbdf-7c9d-4164-b45e-293957a91937"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[TYPE :]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-1" x="122" y="50" width="183" height="20" uuid="45487bf2-4e73-48cf-9f51-aec6b05d63fe"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField-2" x="122" y="74" width="183" height="20" uuid="3031fab1-b061-455a-9903-6c60cd16f253"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement key="textField-3" x="122" y="96" width="183" height="20" uuid="c4d2800f-02e6-4a31-bbce-7d2d1368c7cd"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement>
+						<font fontName="Trebuchet MS" size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TEACHER_TYPE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-5" x="0" y="137" width="66" height="20" uuid="45b08a21-b52f-4806-8572-af78aae640fd"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-6" x="66" y="137" width="61" height="20" uuid="b352e82b-8645-4ebf-9fe7-0fe781376a3d"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Debut]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-7" x="127" y="137" width="57" height="20" uuid="9ce917d9-3d59-407e-a6f8-c792211b8f36"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Fin]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" x="184" y="137" width="76" height="20" uuid="12fdac62-1ca8-46c1-9965-06c575514b9c"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Duree]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-9" x="260" y="137" width="170" height="20" uuid="145e3b36-6a72-4447-b379-94fc0086d932"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Matiere]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="448" y="50" width="87" height="20" uuid="48d3d78d-2186-45a1-9f8b-201ca92b21dc"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{sy_name}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-12" x="314" y="50" width="134" height="20" uuid="77a6ee9d-17eb-4277-b481-69f1cbdae077"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[ANNEE ACADEMIQUE:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-13" x="314" y="74" width="134" height="20" uuid="8d514510-2185-476f-86c1-9804cdece023"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Trebuchet MS" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[MOIS :]]></text>
+				</staticText>
+				<textField pattern="MMM" isBlankWhenNull="false">
+					<reportElement key="textField" x="448" y="74" width="89" height="20" uuid="54bc1b2a-dc66-4c32-86f0-bf0dfe78155c"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="false" pdfFontName="Helvetica"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{month_name}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-8" x="494" y="137" width="40" height="20" uuid="3163987e-ce2b-40cc-a76d-f3144fa3748f"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Sem.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-8" x="430" y="137" width="64" height="20" uuid="770ee43d-979c-4c87-92c5-6d1df65d31d4"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+						<paragraph lineSpacing="Double"/>
+					</textElement>
+					<text><![CDATA[Code]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="195" splitType="Stretch">
+				<staticText>
+					<reportElement key="staticText-11" x="0" y="0" width="184" height="18" uuid="3e7e3014-c1c0-4930-b8f3-a3b91761e692"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Total d'heures:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="false">
+					<reportElement key="textField" x="184" y="0" width="76" height="18" uuid="cb253f8f-b147-4f6c-b9ea-e1a1f0ca9863"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="false" pdfFontName="Helvetica"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TOTAL_HOURS}]]></textFieldExpression>
+				</textField>
+				<break>
+					<reportElement key="element-1" x="0" y="194" width="535" height="1" uuid="2b90c08c-21f8-4729-a299-4c55114475ca"/>
+				</break>
+				<staticText>
+					<reportElement key="staticText-12" x="320" y="88" width="132" height="21" uuid="c20cc1b9-2597-4b80-995d-67929d886863"/>
+					<box leftPadding="5" rightPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Directeur Général]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-13" x="320" y="160" width="174" height="21" uuid="b5c9e5be-e2fc-4d6e-85e6-3a5dae3c7103"/>
+					<box leftPadding="5" rightPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="14" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Pawou P. BATANA]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-11" x="320" y="60" width="132" height="21" uuid="b868914a-83fe-49f4-a77a-6bc6e69bb14e"/>
+					<box leftPadding="5" rightPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Lomé le,]]></text>
+				</staticText>
+				<staticText>
+					<reportElement key="staticText-11" x="0" y="18" width="184" height="19" uuid="57c6802b-4652-494a-9a1a-70c96b33f280"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Nombre total d'heures (H) :]]></text>
+				</staticText>
+				<textField pattern="#,##0.###;(#,##0.###-)" isBlankWhenNull="false">
+					<reportElement key="textField" x="184" y="18" width="76" height="19" uuid="e9cda2c1-0452-4226-80bc-8ef54c0c2a64"/>
+					<box leftPadding="2">
+						<pen lineWidth="0.5" lineStyle="Solid"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="false" pdfFontName="Helvetica"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TOTAL_HOURS_NO_CONVERT}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement key="staticText-2" x="230" y="18" width="30" height="20" uuid="6c9db1bb-dc3e-4342-8ac5-6d55ce37a5d5"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="false"/>
+					</textElement>
+					<text><![CDATA[h]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="75" splitType="Stretch">
+			<image>
+				<reportElement key="image-1" x="0" y="0" width="230" height="72" uuid="c6d588e6-16bc-42af-af72-37fccd9fb868"/>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR}+"logo.png"]]></imageExpression>
+			</image>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="18" splitType="Stretch">
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="0" y="0" width="66" height="18" uuid="282fe9d9-8546-418b-afb9-65382616b023"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TSD_TIME_SHEET_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="66" y="0" width="61" height="18" uuid="49d6856e-5c9f-4fb0-b86c-7c2f96c8cdc6"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{START}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="127" y="0" width="57" height="18" uuid="a96adf76-56b1-4f39-904e-d158c282af02"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($F{END}.equalsIgnoreCase("00h 00min")) ? "   ---" : $F{END}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="184" y="0" width="76" height="18" uuid="1eb9c05b-8863-44c0-aa02-df0cedf68183"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hours}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="false">
+				<reportElement key="textField" stretchType="RelativeToTallestObject" x="260" y="0" width="170" height="18" isPrintWhenDetailOverflows="true" uuid="f29db8e4-98df-4c1f-a3d3-ce147e359b3f"/>
+				<box leftPadding="3" rightPadding="3">
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUBJECT_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="494" y="0" width="40" height="18" uuid="fee60a03-c9b6-47ba-89b3-b8986ebce93f"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TERM_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement stretchType="RelativeToTallestObject" x="430" y="0" width="64" height="18" uuid="1c8b37bc-16a4-4734-a915-8e9b0a4d10a9"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" "+$F{SUBJECT_CODE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="60" splitType="Stretch">
+			<textField>
+				<reportElement x="464" y="29" width="67" height="24" uuid="e2874f69-4e84-4afa-90e4-96bb50ee443b"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+</jasperReport>

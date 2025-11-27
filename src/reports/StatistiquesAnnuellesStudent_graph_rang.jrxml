@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2017-07-09T00:12:57 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="StatistiquesParEcole_graph" pageWidth="565" pageHeight="555" orientation="Landscape" columnWidth="565" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="8720b08e-1538-47bf-9df0-7ef7f93301ed">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="matricule" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT SC.NAME SCHOOLNAME, SY.NAME YEAR, BULL.CLASS_NAME, TE.TERM_ID,TE.NAME TERMNAME,BULL.MARK*BAREM_PRIMAIRE/20.0 MARK,  BULL.NBR_STUDENT, BULL.RANK_NBR,DISPLAY_RANG
+FROM  BULLETIN BULL,TERM TE,  SCHOOLYEAR SY,SCHOOL SC, STUDENT ST
+WHERE BULL.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID
+AND BULL.TERM_ID  = TE.TERM_ID
+AND ST.MATRICULE = $P{matricule}
+AND BULL.SCHOOLYEAR_ID =$P{yearId} 
+AND ST.STUDENT_ID = BULL.STUDENT_ID]]>
+	</queryString>
+	<field name="SCHOOLNAME" class="java.lang.String"/>
+	<field name="YEAR" class="java.lang.String"/>
+	<field name="CLASS_NAME" class="java.lang.String"/>
+	<field name="TERM_ID" class="java.lang.Integer"/>
+	<field name="TERMNAME" class="java.lang.String"/>
+	<field name="MARK" class="java.lang.Double"/>
+	<field name="NBR_STUDENT" class="java.lang.Integer"/>
+	<field name="RANK_NBR" class="java.lang.Integer"/>
+	<field name="DISPLAY_RANG" class="java.lang.Integer"/>
+	<sortField name="YEAR"/>
+	<sortField name="TERM_ID"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="201" splitType="Stretch">
+			<lineChart>
+				<chart theme="aegean">
+					<reportElement x="0" y="0" width="565" height="200" uuid="93fe4c21-5211-413f-b0c2-b50a5050b274">
+						<printWhenExpression><![CDATA[$F{DISPLAY_RANG}==1?Boolean.TRUE:Boolean.FALSE]]></printWhenExpression>
+					</reportElement>
+					<chartTitle/>
+					<chartSubtitle/>
+					<chartLegend/>
+				</chart>
+				<categoryDataset>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{rank}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{TERMNAME}.substring(2,$F{TERMNAME}.length())]]></categoryExpression>
+						<valueExpression><![CDATA[$F{RANK_NBR}]]></valueExpression>
+						<labelExpression><![CDATA[$F{TERMNAME}.substring(2,$F{TERMNAME}.length())]]></labelExpression>
+					</categorySeries>
+				</categoryDataset>
+				<linePlot>
+					<plot labelRotation="-5.0"/>
+					<categoryAxisFormat labelRotation="-5.0">
+						<axisFormat/>
+					</categoryAxisFormat>
+					<valueAxisFormat>
+						<axisFormat/>
+					</valueAxisFormat>
+				</linePlot>
+			</lineChart>
+		</band>
+	</summary>
+</jasperReport>

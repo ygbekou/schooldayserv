@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Ue non validés par classe" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54c46522-11de-46e3-a259-6b6870fef320">
+	<property name="ireport.zoom" value="1.2100000000000142"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNETUNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<subDataset name="schoolInfo" uuid="f11ece59-385c-41a0-ae54-178a1152630a">
+		<queryString>
+			<![CDATA[SELECT report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="logo" class="java.io.InputStream"/>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="classId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT 
+    ST.MATRICULE,
+    U.LAST_NAME,
+    CONCAT_WS(' ', U.FIRST_NAME, U.MIDDLE_NAME) AS FIRST_NAME,
+    U.BIRTH_DATE,
+    C.NAME AS COUNTRY,
+    CL.NAME AS CLASS_NAME,
+    LV.NAME AS LEVEL_NAME,
+    SY.NAME AS SYEAR,
+    CONCAT_WS('/ ', U.PHONE, U.CELL_PHONE) AS PHONE,
+    U.E_MAIL AS MAIL,
+    
+  
+    (
+        SELECT COUNT(*) 
+        FROM (
+            SELECT 
+                S.CODE
+            FROM STUDENT_COURSE SC
+            INNER JOIN COURSE CR ON SC.COURSE_ID = CR.COURSE_ID
+            INNER JOIN SUBJECT S ON S.SUBJECT_ID = CR.SUBJECT_ID
+            INNER JOIN TERM TM ON TM.TERM_ID = SC.TERM_ID
+            INNER JOIN SCHOOLYEAR SY2 ON SC.SCHOOLYEAR_ID = SY2.SCHOOLYEAR_ID
+            WHERE SC.STUDENT_ID = ST.STUDENT_ID
+                AND S.SUBJECT_ID NOT IN (
+                    SELECT DISTINCT C.SUBJECT_ID
+                    FROM STUDENT_COURSE SC2
+                    INNER JOIN COURSE C ON C.COURSE_ID = SC2.COURSE_ID
+                    WHERE SC2.STUDENT_ID = ST.STUDENT_ID
+                        AND SC2.STATUS = 3
+                )
+            GROUP BY 
+                S.SUBJECT_ID,
+                S.CODE,
+                S.NAME,
+                TM.NAME,
+                SY2.NAME,
+                SC.STATUS
+        ) AS subquery
+    ) AS TOTAL_COURS_NON_VALIDES
+
+FROM 
+    STUDENT ST
+    INNER JOIN SENROLLMENT SE 
+        ON ST.STUDENT_ID = SE.STUDENT_ID 
+        AND ST.STATUS NOT IN (0, 3)
+    INNER JOIN CLASS CL 
+        ON SE.CLASS_ID = CL.CLASS_ID 
+        AND CL.CLASS_ID =  $P{classId}
+    INNER JOIN LEVELS LV 
+        ON CL.LEVEL_ID = LV.LEVEL_ID
+    INNER JOIN USERS U 
+        ON ST.USER_ID = U.USER_ID
+    INNER JOIN SCHOOLYEAR SY 
+        ON SE.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID 
+        AND SY.SCHOOLYEAR_ID = $P{yearId}
+    LEFT OUTER JOIN COUNTRY C 
+        ON C.COUNTRY_ID = U.COUNTRY_ORIGIN
+        
+ HAVING TOTAL_COURS_NON_VALIDES > 0
+
+ORDER BY 
+    TOTAL_COURS_NON_VALIDES DESC]]>
+	</queryString>
+	<field name="MATRICULE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MATRICULE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student"/>
+	</field>
+	<field name="LAST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LAST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="FIRST_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FIRST_NAME"/>
+	</field>
+	<field name="BIRTH_DATE" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.label" value="BIRTH_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="COUNTRY" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="COUNTRY"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="country"/>
+	</field>
+	<field name="CLASS_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CLASS_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="class"/>
+	</field>
+	<field name="LEVEL_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LEVEL_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="levels"/>
+	</field>
+	<field name="SYEAR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SYEAR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="schoolyear"/>
+	</field>
+	<field name="PHONE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PHONE"/>
+	</field>
+	<field name="MAIL" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MAIL"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="users"/>
+	</field>
+	<field name="TOTAL_COURS_NON_VALIDES" class="java.lang.Integer"/>
+	<sortField name="TOTAL_COURS_NON_VALIDES" order="Descending"/>
+	<group name="Group1">
+		<groupHeader>
+			<band height="145">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<textField>
+					<reportElement x="90" y="60" width="465" height="20" forecolor="#FF0000" uuid="88acbfdf-9076-43f9-a7d8-627a47574fb4"/>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SYEAR}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="125" width="21" height="20" backcolor="#E6E6E6" uuid="64ad3211-d466-40b6-a5db-23fda783f60c"/>
+					<box>
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[N°]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="0" y="10" width="555" height="30" uuid="03ad9b35-98b1-4fb9-a3fc-ab73b257b413"/>
+					<box>
+						<pen lineWidth="2.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["BILAN DES UEs NON VALIDÉES DES ÉTUDIANTS"]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="60" width="80" height="20" uuid="1f8b9bf7-b8d6-4d67-b1f3-7d20440ffca4"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Année scolaire :]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="90" width="80" height="20" uuid="06f9c7c4-2c85-4d75-89a0-c0f898930bcd"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Classe :]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true">
+					<reportElement x="90" y="90" width="465" height="20" forecolor="#FF0000" uuid="f2d59779-2c56-4cd7-bca5-9c8456e40c99"/>
+					<textElement verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LEVEL_NAME}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Opaque" x="20" y="125" width="70" height="20" backcolor="#E6E6E6" uuid="dfaa8961-0637-4ecd-87bb-f8964b60429f"/>
+					<box>
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[MATRICULE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="90" y="125" width="110" height="20" backcolor="#E6E6E6" uuid="4e114e2c-cc34-452f-9d83-1953da6e3b18"/>
+					<box>
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[NOM]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="200" y="125" width="130" height="20" backcolor="#E6E6E6" uuid="81ab0916-164f-4174-b06c-d393c6d5440d"/>
+					<box>
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[PRENOM(S)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="330" y="125" width="90" height="20" backcolor="#E6E6E6" uuid="135088c6-8fc7-424d-ab69-6e02c59be9fc"/>
+					<box>
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[TELEPHONE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="420" y="125" width="135" height="20" backcolor="#E6E6E6" uuid="0dc5f323-c474-49bd-ace9-76dcb7a84334"/>
+					<box>
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nbre d'UEs Non validé]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="107">
+				<textField>
+					<reportElement x="394" y="20" width="76" height="18" forecolor="#000000" uuid="1369929d-3ada-4299-816b-39b0a0ae1791"/>
+					<textElement textAlignment="Center">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Fait à Lomé, le "]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement x="470" y="20" width="85" height="19" forecolor="#000000" uuid="26e4631f-49f9-4d76-bbff-f3eca8f60c7d"/>
+					<textElement textAlignment="Left">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="397" y="33" width="152" height="34" uuid="57842a57-9ab2-406a-88c3-4afaf66b85b5">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Le Directeur Académique]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band height="610" splitType="Stretch">
+			<image>
+				<reportElement x="21" y="110" width="509" height="500" uuid="d806beaa-ab4a-4777-a73b-2bf6aea4dd3a"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="571" height="71" uuid="a1d1445f-7115-4fe2-91b4-f66418090988"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="21" splitType="Prevent">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="20" y="0" width="70" height="21" uuid="2f6bc377-b9d8-4d14-b2e7-c31b1f92417f"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="1.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MATRICULE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="90" y="0" width="110" height="21" uuid="b1f4016b-6a7b-457e-ba4d-93486d96e446"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="1.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{LAST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="200" y="0" width="130" height="21" uuid="82d7f262-0463-43fc-8bc0-c107b80a9838"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="1.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FIRST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="330" y="0" width="90" height="21" uuid="28b35605-ba47-43be-8949-8e3cc3c8a25b"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="1.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PHONE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="RelativeToTallestObject" x="420" y="0" width="135" height="21" uuid="246db09b-ff7e-467d-9395-be5106e17683"/>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="1.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{TOTAL_COURS_NON_VALIDES}+" UE(s) non validée(s)"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="20" height="21" uuid="f4ecf9d0-766e-4a84-9327-57dfc3571992"/>
+				<box topPadding="3" bottomPadding="3">
+					<pen lineWidth="1.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="43">
+			<textField>
+				<reportElement x="420" y="10" width="73" height="20" uuid="f1dd07e4-25a9-415e-b5dc-6fee502fe6ed"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="493" y="10" width="57" height="20" uuid="ed1b4b63-0cad-4497-b078-67ac543c4c89"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[" sur " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="1" y="6" width="334" height="30" uuid="fe21634c-9721-4c1c-9dca-bc0047ddc4eb"/>
+				<textElement>
+					<font size="9" isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[UE non validée = Etat de l'UE est échoué ou inscrit]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+</jasperReport>

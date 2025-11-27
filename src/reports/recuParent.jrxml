@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-04-01T22:46:01 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="recu" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d33a88a1-3a55-47b1-9298-2a185079f955">
+	<property name="ireport.zoom" value="0.8264462809917368"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<subDataset name="schoolInfo" uuid="38f90a81-e172-4881-ba44-140cfe56378e">
+		<queryString>
+			<![CDATA[SELECT logo, report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="logo" class="java.io.InputStream"/>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\education\\WebContent\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="fullName" class="java.lang.String"/>
+	<parameter name="raison" class="java.lang.String"/>
+	<parameter name="montant" class="java.lang.Double"/>
+	<parameter name="comment" class="java.lang.String"/>
+	<parameter name="receivedBy" class="java.lang.String"/>
+	<parameter name="totalPaye" class="java.lang.Double"/>
+	<parameter name="numero" class="java.lang.String"/>
+	<parameter name="matricule" class="java.lang.String"/>
+	<parameter name="schoolId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="parent" class="java.lang.String"/>
+	<parameter name="reste" class="java.lang.Double"/>
+	<queryString>
+		<![CDATA[select 1]]>
+	</queryString>
+	<background>
+		<band height="752" splitType="Stretch">
+			<image scaleImage="RealSize">
+				<reportElement x="141" y="86" width="281" height="189" uuid="d262a88b-6044-4eb8-ab5f-401f8010a218"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+			<image scaleImage="RealSize">
+				<reportElement x="141" y="459" width="281" height="189" uuid="10e0b962-7b23-4c11-b465-72325b144934"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="554" height="71" uuid="2d9c80fb-8e3c-46c1-8caa-b5a059b40830"/>
+				<subreportParameter name="schoolId">
+					<subreportParameterExpression><![CDATA[$P{schoolId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="287" splitType="Stretch">
+			<staticText>
+				<reportElement x="132" y="0" width="310" height="24" uuid="571e6365-b026-45a0-ae39-8a3967b28140"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RECU DE PAYMENT]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="134" y="67" width="421" height="15" uuid="257d7456-1034-4b20-a82c-2f75fa787e0c"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{fullName}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="32" y="67" width="100" height="15" uuid="acac7d93-2616-4763-8751-cb5e62240e1f"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Prenom Eleve (s):]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="134" y="98" width="250" height="15" uuid="a4762832-bb10-4062-92bd-c0923e7d2178"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{raison}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="134" y="113" width="250" height="15" uuid="e9c47a48-329e-4def-beab-b298ba701203"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{montant}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="133" y="189" width="289" height="36" uuid="eacec554-d0d1-40e8-a26e-62ccb2dfde28"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{comment}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="134" y="159" width="250" height="15" uuid="dc5f4c62-c8ad-4242-a7bc-5a9bbeb56cfc"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{receivedBy}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="32" y="98" width="100" height="15" uuid="4f246285-7e6d-4121-aa67-5ff9e1872c9c"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Raison:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="32" y="113" width="100" height="15" uuid="54a49397-4a4b-432b-aa5f-d788d9095adb"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Montant Recu:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="32" y="159" width="100" height="15" uuid="a262176b-8686-411e-96d1-5cd9a9e86884"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Encaisse par:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="32" y="189" width="100" height="20" uuid="98c3fef5-dec0-452b-b90c-a9077774c85d"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Note:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="32" y="129" width="100" height="15" uuid="7ff6359e-dd5b-4507-ae5f-4009b51f1c27"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Total Paye:]]></text>
+			</staticText>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="134" y="129" width="250" height="15" uuid="f0748184-b4ea-40c5-9117-7029cb9613c1"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{totalPaye}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="32" y="82" width="100" height="15" uuid="caa6d538-d8a9-4e36-93d1-c05639ad394d"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Matricule (s):]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="134" y="82" width="421" height="15" uuid="6e900f23-b766-47e3-ba78-da28a85c2b01"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{matricule}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="405" y="245" width="150" height="20" uuid="e546cabe-7c22-45fe-9f42-9bf5ba6aba1f"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Le Tresorier]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="405" y="225" width="150" height="20" forecolor="#666666" uuid="8cf0c7c4-d567-4f81-ad0e-d727f144c36d"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="1" y="286" width="570" height="1" uuid="7954ceac-803b-46ab-884f-306ada51c14e"/>
+				<graphicElement>
+					<pen lineStyle="Dashed" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="32" y="52" width="100" height="15" uuid="5df41397-1d53-405e-937b-117377d3fc35"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Parent:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="134" y="51" width="421" height="15" uuid="a5e45651-762d-466f-90b6-66c4fe81c941"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{parent}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="32" y="144" width="100" height="15" uuid="72e256e9-68fc-45ef-adb5-36821a105515"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Reste a payer:]]></text>
+			</staticText>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="134" y="144" width="250" height="15" uuid="c07c077f-9f8c-428c-90ea-40a38564997f"/>
+				<textFieldExpression><![CDATA[$P{reste}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="134" y="24" width="308" height="17" uuid="ddeaf512-6a49-4ad1-9970-fff6b33095a3"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{numero}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="422" y="7" width="36" height="202" forecolor="#999999" uuid="76dd500a-0ac7-4ec7-9845-8fa176f60c38"/>
+				<textElement textAlignment="Center" rotation="Left">
+					<font size="24" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{montant}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="469" y="0" width="64" height="209" forecolor="#999999" uuid="63039bb9-4898-44c6-8c21-ff3a15086237"/>
+				<textElement verticalAlignment="Top" rotation="Left">
+					<font size="36" isBold="true"/>
+				</textElement>
+				<text><![CDATA[P   A   Y   E     ]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<summary>
+		<band height="348">
+			<subreport>
+				<reportElement x="0" y="1" width="555" height="71" uuid="15d61e95-0ab8-48e3-9c40-6e57241d02bc"/>
+				<subreportParameter name="schoolId">
+					<subreportParameterExpression><![CDATA[$P{schoolId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+			<staticText>
+				<reportElement x="131" y="86" width="310" height="24" uuid="20d8b732-7d3b-439b-b4eb-01af1a14c22b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RECU DE PAYMENT]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="402" y="306" width="153" height="20" forecolor="#666666" uuid="e0f4f0a5-f4fe-454d-ab9e-f36049ac0dfb"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="402" y="326" width="153" height="20" uuid="d94521ac-0c9d-49ed-bb9a-864004640482"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Le Tresorier]]></text>
+			</staticText>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="422" y="93" width="36" height="189" forecolor="#999999" uuid="281993a9-76b1-4fb8-9109-5f348793ea3b"/>
+				<textElement textAlignment="Center" rotation="Left">
+					<font size="24" isBold="true"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{montant}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="108" y="275" width="289" height="36" uuid="54ed09ba-70d0-40c9-a177-1a183e748f70"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{comment}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="109" y="215" width="250" height="15" uuid="a23fe166-b3ed-4f83-a018-9a0a89d1f5a5"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{totalPaye}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="7" y="215" width="100" height="15" uuid="9da878ac-b5cc-49bf-8d46-5767437fa1ff"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Total Paye:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="109" y="168" width="433" height="15" uuid="90277103-a858-4e22-afe2-8a48a279b3ec"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{matricule}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="109" y="199" width="250" height="15" uuid="8bcf093b-4e05-4d3b-8588-651d3fc03255"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{montant}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="7" y="245" width="100" height="15" uuid="86259c4f-2336-477e-8ba6-767121074f7c"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Encaisse par:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="109" y="245" width="250" height="15" uuid="801a1394-7934-4e7d-ae03-e1f5d32b5cc0"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{receivedBy}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="7" y="168" width="100" height="15" uuid="701c3e7d-ce18-4f54-b41e-c61c38fb6e86"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Matricule (s):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="7" y="275" width="100" height="20" uuid="a8035a8f-1d17-4b05-8852-04bbef810aac"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Note:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="7" y="138" width="100" height="15" uuid="23da43e8-7aba-4afd-8564-173f38e68bd6"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Parent:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="7" y="184" width="100" height="15" uuid="62a85dab-bdbd-44bb-b9a5-3fad46438728"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Raison:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="109" y="153" width="433" height="15" uuid="bbef4026-69ec-4905-a1e3-f24eb5abbb02"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{fullName}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="109" y="230" width="250" height="15" uuid="31f15732-625e-449c-8dd7-17980dccbfee"/>
+				<textFieldExpression><![CDATA[$P{reste}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="7" y="230" width="100" height="15" uuid="8a429b94-811b-4c2f-809b-609c999dfb34"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Reste a payer:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="7" y="199" width="100" height="15" uuid="9bbcae6c-1f3b-4de0-9144-4ec3a2606a71"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Montant Recu:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="133" y="110" width="308" height="17" uuid="a0ad015f-0978-4c24-ba24-5e6954912aac"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{numero}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="109" y="184" width="250" height="15" uuid="703a1e57-256d-4d50-a863-6057701029e5"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{raison}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="7" y="153" width="100" height="15" uuid="69ee2889-70aa-4572-b81b-a2cf3649792b"/>
+				<textElement>
+					<font size="10" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Prenom Eleve (s):]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="469" y="72" width="64" height="210" forecolor="#999999" uuid="81aa3a73-dbd5-4c9c-8b85-7e0ce5ace750"/>
+				<textElement rotation="Left">
+					<font size="36" isBold="true"/>
+				</textElement>
+				<text><![CDATA[P   A   Y   E     ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="109" y="137" width="433" height="15" uuid="a1b46213-6cce-4b0d-b83d-92076e175772"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{parent}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

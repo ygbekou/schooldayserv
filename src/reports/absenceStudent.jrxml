@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.8.0.final using JasperReports Library version 6.8.0-2ed8dfabb690ff337a5797129f2cd92902b0c87b  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Etat De Presence" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="c5be2a49-5028-4a4e-b4c9-869813ab2050">
+	<property name="ireport.zoom" value="2.8531167061100247"/>
+	<property name="ireport.x" value="637"/>
+	<property name="ireport.y" value="327"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="399"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="595"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="53938b05-fbc7-4479-9320-96c89a09ba3c">
+		<queryString>
+			<![CDATA[SELECT  report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<parameter name="matricule" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT DISTINCT w.weekday_id, w.name,
+s.name as cours, calend.selected_date as selected_date,
+tp.time_period_id, tp.name as time_period_name, 
+tp.begin_hour, tp.begin_minute, tp.end_hour, tp.end_minute, 
+tt.course_id, tt.schoolyear_id, sy.name as school_year_name, tt.term_id,
+t.name as term_name, tt.group_students_class_id, tt.DATE_CATCH_UP_COURSE,
+st.first_name as first_name, st.last_name as last_name, CONCAT((select name from SCHOOLYEAR where schoolyear_id=$P{yearId})) as syname,
+lv.name as level
+FROM TIMETABLE tt JOIN WEEKDAY w ON tt.weekday_id = w.weekday_id
+JOIN TIME_PERIOD tp ON tt.time_period_id = tp.time_period_id
+JOIN COURSE c ON tt.course_id = c.course_id
+JOIN SUBJECT s ON s.subject_id = c.subject_id
+JOIN STUDENT_COURSE sc ON sc.course_id = c.course_id
+JOIN STUDENT st ON st.student_id = sc.student_id
+JOIN USERS u ON u.user_id = st.user_id
+JOIN CICO cc ON cc.user_id = u.user_id
+JOIN TERM t ON tt.term_id = t.term_id
+JOIN SCHOOLYEAR sy ON sc.schoolyear_id = sy.schoolyear_id
+JOIN SENROLLMENT se ON se.student_id=st.student_id
+JOIN CLASS cl ON cl.class_id=se.class_id
+JOIN LEVELS lv ON lv.level_id=cl.level_id
+JOIN (select * FROM (select adddate(CONCAT((select date(begin_date) from schoolyear where schoolyear_id=$P{yearId})),t4.i*10000 + t3.i*1000 + t2.i*100 + t1.i*10 + t0.i) as selected_date from
+ (select 0 i union select 1 union select 2 union select 3 union select 4 union select 5 union select 6 union select 7 union select 8 union select 9) t0,
+ (select 0 i union select 1 union select 2 union select 3 union select 4 union select 5 union select 6 union select 7 union select 8 union select 9) t1,
+ (select 0 i union select 1 union select 2 union select 3 union select 4 union select 5 union select 6 union select 7 union select 8 union select 9) t2,
+ (select 0 i union select 1 union select 2 union select 3 union select 4 union select 5 union select 6 union select 7 union select 8 union select 9) t3,
+ (select 0 i union select 1 union select 2 union select 3 union select 4 union select 5 union select 6 union select 7 union select 8 union select 9) t4) v
+where selected_date <=CONCAT((select date(end_date) from schoolyear where schoolyear_id=$P{yearId}))) as calend ON WEEKDAY(selected_date)+1=w.weekday_id
+WHERE (DATE(cc.ci)>=c.begin_date AND DATE(cc.ci)<=c.end_date AND DATE(calend.selected_date)>=c.begin_date AND DATE(calend.selected_date)<=c.end_date
+AND DATE(cc.ci)<>calend.selected_date AND TIME(cc.ci)<= MAKETIME(tp.end_hour, tp.end_minute,0) AND TIME(cc.co)>= MAKETIME(tp.end_hour, tp.end_minute,0))
+AND se.schoolyear_id = $P{yearId} AND st.matricule = $P{matricule}
+ORDER BY selected_date desc,w.weekday_id, tp.begin_hour, tp.begin_minute, tp.end_hour, tp.end_minute]]>
+	</queryString>
+	<field name="last_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="LAST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="employee"/>
+	</field>
+	<field name="first_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FIRST_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="employee"/>
+	</field>
+	<field name="begin_hour" class="java.lang.String"/>
+	<field name="begin_minute" class="java.lang.String"/>
+	<field name="end_hour" class="java.lang.String"/>
+	<field name="end_minute" class="java.lang.String"/>
+	<field name="cours" class="java.lang.String"/>
+	<field name="name" class="java.lang.String"/>
+	<field name="time_period_name" class="java.lang.String"/>
+	<field name="syname" class="java.lang.String"/>
+	<field name="level" class="java.lang.String"/>
+	<field name="selected_date" class="java.lang.String"/>
+	<group name="FILIERE_SUB_GRP">
+		<groupHeader>
+			<band height="91">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<staticText>
+					<reportElement mode="Opaque" x="1" y="75" width="59" height="15" backcolor="#CCCACA" uuid="fbbbe52b-bda6-4b0f-9217-d52e80754413"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Num.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="60" y="75" width="80" height="15" backcolor="#CCCACA" uuid="2a766d26-7ba4-4544-b356-78e9f2a1f1ee"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="217" y="75" width="113" height="15" backcolor="#CCCACA" uuid="c03c0406-48f5-4c96-bb14-09a98c7ed663"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Heure de cours]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="136" y="75" width="81" height="15" backcolor="#CCCACA" uuid="6b4c365a-f024-48bd-91a6-3d3cd9a2fd38"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Jour]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="420" y="75" width="134" height="15" backcolor="#CCCACA" uuid="d2880a4d-cbfe-41e3-aa1b-4fa36b5b12e4"/>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Cours]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="330" y="75" width="90" height="15" backcolor="#CCCACA" uuid="b4f91a05-ec02-440b-92be-f4c813626e9f">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box leftPadding="3" rightPadding="3">
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Période]]></text>
+				</staticText>
+				<frame>
+					<reportElement mode="Transparent" x="0" y="10" width="554" height="80" uuid="e11d8638-4870-4ce5-a6d2-a0d369fc5cc1"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<staticText>
+						<reportElement x="3" y="5" width="541" height="25" forecolor="#B00D0B" uuid="cb9f3f2e-57d4-433c-81ac-b3fdc1f25828"/>
+						<textElement>
+							<font fontName="SansSerif" size="16" isBold="true"/>
+						</textElement>
+						<text><![CDATA[ETAT D'ABSENCE D'UN ETUDIANT]]></text>
+					</staticText>
+					<textField>
+						<reportElement x="348" y="35" width="197" height="13" uuid="79dc7f22-8a45-4be0-8b97-91997d3c7a9b"/>
+						<textFieldExpression><![CDATA["Filière: "+$F{level}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement x="11" y="49" width="206" height="13" uuid="fbc2d896-27f0-4337-a6d5-e6dd080c278c"/>
+						<textFieldExpression><![CDATA["Année: "+$F{syname}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement x="12" y="32" width="205" height="13" uuid="80325100-43a9-46a3-b853-1e632c5c0328"/>
+						<textFieldExpression><![CDATA["Nom & Prénom: "+$F{last_name}+" "+$F{first_name}]]></textFieldExpression>
+					</textField>
+				</frame>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band height="752" splitType="Stretch">
+			<image>
+				<reportElement x="-30" y="120" width="541" height="530" uuid="32503258-d105-4462-a420-67662a5e391b"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="-4" y="-10" width="554" height="71" uuid="f1482a76-b352-43b1-bab5-540c9de97793"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="60" y="0" width="76" height="17" isPrintWhenDetailOverflows="true" uuid="db4d7a4e-6adb-42b0-86ad-948005505ecd"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{selected_date}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="136" y="0" width="80" height="17" isPrintWhenDetailOverflows="true" uuid="cc321c19-16a0-45ad-aca7-e95d2f15f93a"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="330" y="0" width="90" height="17" isPrintWhenDetailOverflows="true" uuid="67e3fc46-c77c-405b-b59a-f2d7320fb306"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{time_period_name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="420" y="0" width="134" height="17" isPrintWhenDetailOverflows="true" uuid="2aa3ef68-4d48-4451-a287-d92bcbf14b02"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cours}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="216" y="0" width="114" height="17" isPrintWhenDetailOverflows="true" uuid="9c95c362-99eb-4aa2-92a9-ed13a4223cc1"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{begin_hour}+":"+$F{begin_minute}+" - "+$F{end_hour}+":"+$F{end_minute}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="1" y="0" width="59" height="17" isPrintWhenDetailOverflows="true" uuid="bfdee4c8-2691-4da3-a073-c5581c8b38be"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="11">
+			<textField>
+				<reportElement x="1" y="0" width="50" height="11" uuid="123e02dd-a094-4b07-8809-02fab0bf3da0"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{datePrint}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="51" y="0" width="100" height="11" uuid="e2983b91-f35d-4a59-af98-c791e4ffa170"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isBold="true" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="21">
+			<line>
+				<reportElement x="1" y="0" width="554" height="1" uuid="31977e07-5c95-4309-8d57-8d2f5b624a9d"/>
+				<graphicElement>
+					<pen lineWidth="0.5"/>
+				</graphicElement>
+			</line>
+		</band>
+	</pageFooter>
+	<noData>
+		<band height="282">
+			<staticText>
+				<reportElement x="96" y="252" width="371" height="30" uuid="5e785842-199e-44ae-b708-e9d1e8ab49ee"/>
+				<text><![CDATA[Veuillez vérifier les parametres sont bien renseigner conforement aux données existantes (matricule, année, niveau, etc...)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="96" y="232" width="371" height="20" uuid="9fc5d2f5-9036-46f4-931f-16f7d4998ea6"/>
+				<text><![CDATA[Veuillez vérifier si les cours sont bien affectés dans l'emploie du temps]]></text>
+			</staticText>
+			<subreport>
+				<reportElement x="0" y="9" width="554" height="71" uuid="394e3214-fb3b-4614-90ef-ca0b8a9050fe"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</noData>
+</jasperReport>

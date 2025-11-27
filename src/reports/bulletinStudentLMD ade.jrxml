@@ -1,0 +1,677 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Bulletin LMD" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="c5be2a49-5028-4a4e-b4c9-869813ab2050">
+	<property name="ireport.zoom" value="2.8531167061100247"/>
+	<property name="ireport.x" value="637"/>
+	<property name="ireport.y" value="327"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNETUNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="245"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="749"/>
+	<subDataset name="schoolInfo" uuid="53938b05-fbc7-4479-9320-96c89a09ba3c">
+		<queryString>
+			<![CDATA[SELECT  report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="USER_IMAGE_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivui\\src\\assets\\images\\user\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="cycleId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="matricule" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT CYC.NAME, 
+CASE CYC.CODE 
+	WHEN 'LP' THEN 'LICENCE PROFESSIONNELLE' 
+    WHEN 'MP' THEN 'MASTER PROFESSIONNEL' 
+    WHEN 'LPCC' THEN 'LICENCE PROFESSIONNELLE EN 2 ANS' 
+    WHEN 'CPCP' THEN 'CERTIFICAT PROFESSIONNEL' 
+END AS CYCLE_NAME_RELEVE,  CLG.NAME_SHORT AS FILIERE_SHORT,
+STT.SLOGAN, STT.DIRECTOR, TERM_DESCRIPTION , STT.YEARTERM , STT.FILIERE,STT.CODE, 
+STT.SUBJECTNAME, STT.SUBJECT_GROUP, STT.CREDIT, 
+STT.MATRICULE, DATE_FORMAT(STT.BIRTH_DATE,'%d/%m/%Y') AS BIRTH_DATE, STT.CITY_OF_BIRTH,
+STT.TEACHERNAME, STT.STUDENTNAME, STT.GRADE_NAME, STT.MOYENNE, STT.REUSSI, STT.PIC, STT.CREDIT_VALIDE, STT.COMPTEUR, 
+STT.MOYENNE_VALIDE, STT.SESSION_TYPE, STT.SYNAME, STT.TCODE ,
+STT.SCHOOLYEAR, STT.DEP_GRADE, STT.INSPECTOR, 
+-- Sous requête pour déterminer sa dernière inscription dans le cycle
+(SELECT CLG.NAME_SHORT FROM SENROLLMENT SE 
+	INNER JOIN CLASS CL ON (SE.CLASS_ID = CL.CLASS_ID) 
+	INNER JOIN LEVELS LV ON (CL.LEVEL_ID = LV.LEVEL_ID) 
+	INNER JOIN COLLEGE CLG ON (LV.COLLEGE_ID = CLG.COLLEGE_ID)
+	INNER JOIN CYCLE CYC ON (CLG.CYCLE_ID = CYC.CYCLE_ID AND CYC.CYCLE_ID = $P{cycleId})
+	INNER JOIN STUDENT ST ON (SE.STUDENT_ID = ST.STUDENT_ID AND MATRICULE = $P{matricule}) 
+    ORDER BY SE.CREATE_DATE DESC
+	LIMIT 1
+) AS LAST_FILIERE
+FROM STUDENT_TRANSCRIPT STT
+INNER JOIN SCHOOLYEAR SY ON (STT.SCHOOLYEAR = SY.NAME) 
+INNER JOIN COURSE CRS ON (STT.COURSE_ID = CRS.COURSE_ID) 
+INNER JOIN CLASS CL ON (CRS.CLASS_ID = CL.CLASS_ID) 
+INNER JOIN LEVELS LV ON (CL.LEVEL_ID = LV.LEVEL_ID) 
+INNER JOIN COLLEGE CLG ON (LV.COLLEGE_ID = CLG.COLLEGE_ID)
+INNER JOIN CYCLE CYC ON (CLG.CYCLE_ID = CYC.CYCLE_ID AND CYC.CYCLE_ID = $P{cycleId})
+WHERE MATRICULE = $P{matricule}]]>
+	</queryString>
+	<field name="SLOGAN" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SLOGAN"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="DIRECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DIRECTOR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="YEARTERM" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="YEARTERM"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="FILIERE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FILIERE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="CODE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CODE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="SUBJECTNAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SUBJECTNAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="SUBJECT_GROUP" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SUBJECT_GROUP"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="CREDIT" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="CREDIT"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="MATRICULE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="MATRICULE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="BIRTH_DATE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="BIRTH_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="CITY_OF_BIRTH" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="CITY_OF_BIRTH"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="TEACHERNAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="TEACHERNAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="STUDENTNAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="STUDENTNAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="GRADE_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="GRADE_NAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="MOYENNE" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.label" value="MOYENNE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="REUSSI" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="REUSSI"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="PIC" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="PIC"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="CREDIT_VALIDE" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="CREDIT_VALIDE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="COMPTEUR" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.label" value="COMPTEUR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="MOYENNE_VALIDE" class="java.lang.Double">
+		<property name="com.jaspersoft.studio.field.label" value="MOYENNE_VALIDE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="SESSION_TYPE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SESSION_TYPE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="SYNAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SYNAME"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="TCODE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="TCODE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="SCHOOLYEAR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SCHOOLYEAR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="DEP_GRADE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DEP_GRADE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="INSPECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="INSPECTOR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="student_transcript"/>
+	</field>
+	<field name="CYCLE_NAME_RELEVE" class="java.lang.String"/>
+	<field name="FILIERE_SHORT" class="java.lang.String"/>
+	<field name="LAST_FILIERE" class="java.lang.String"/>
+	<field name="TERM_DESCRIPTION" class="java.lang.String"/>
+	<sortField name="SYNAME"/>
+	<sortField name="TCODE"/>
+	<sortField name="CODE"/>
+	<sortField name="SUBJECTNAME"/>
+	<variable name="TotalCreditSemestrielValide" class="java.lang.Double" resetType="Group" resetGroup="YEARTERM_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[$F{CREDIT_VALIDE}]]></variableExpression>
+		<initialValueExpression><![CDATA[]]></initialValueExpression>
+	</variable>
+	<variable name="sommeSemNote" class="java.lang.Double" resetType="Group" resetGroup="YEARTERM_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[$F{MOYENNE_VALIDE}]]></variableExpression>
+	</variable>
+	<variable name="TotalCreditValide" class="java.lang.Double" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{CREDIT_VALIDE}]]></variableExpression>
+	</variable>
+	<variable name="sommeTotaleNote" class="java.lang.Double" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{MOYENNE_VALIDE}]]></variableExpression>
+	</variable>
+	<variable name="countTotal" class="java.lang.Long" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{COMPTEUR}]]></variableExpression>
+	</variable>
+	<variable name="countSem" class="java.lang.Long" resetType="Group" resetGroup="YEARTERM_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[$F{COMPTEUR}]]></variableExpression>
+	</variable>
+	<variable name="TotalCreditSemestriel" class="java.lang.Double" resetType="Group" resetGroup="YEARTERM_GROUP" calculation="Sum">
+		<variableExpression><![CDATA[$F{CREDIT}]]></variableExpression>
+		<initialValueExpression><![CDATA[]]></initialValueExpression>
+	</variable>
+	<variable name="TotalCredit" class="java.lang.Double" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{CREDIT}]]></variableExpression>
+	</variable>
+	<variable name="sommeTotaleNotePonderee" class="java.lang.Double" resetType="Group" resetGroup="StudentGroup" calculation="Sum">
+		<variableExpression><![CDATA[$F{MOYENNE_VALIDE}*$F{CREDIT_VALIDE}]]></variableExpression>
+	</variable>
+	<group name="StudentGroup">
+		<groupExpression><![CDATA[$F{STUDENTNAME}]]></groupExpression>
+		<groupHeader>
+			<band height="116">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<textField>
+					<reportElement x="88" y="62" width="242" height="19" uuid="b552160b-9e30-40f0-bfd3-3bd0d86a448f"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{STUDENTNAME}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="88" y="41" width="129" height="20" uuid="d9c73be0-f382-4882-84be-627a7aa212b3"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{MATRICULE}]]></textFieldExpression>
+				</textField>
+				<image onErrorType="Blank">
+					<reportElement x="2" y="42" width="76" height="56" uuid="bde52bdd-3d7a-4490-bb9c-b4b032a29050"/>
+					<imageExpression><![CDATA[$P{USER_IMAGE_DIR}+$F{PIC}]]></imageExpression>
+				</image>
+				<textField>
+					<reportElement x="378" y="62" width="172" height="20" forecolor="#1A489C" uuid="7a3c2b19-5f88-4579-aa45-22b79c836ba9"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{LAST_FILIERE}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="342" y="62" width="65" height="21" uuid="2e5a5002-c260-4a50-9408-7f12f5b0be18"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true" isItalic="true"/>
+					</textElement>
+					<text><![CDATA[Filière: ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="0" y="99" width="60" height="17" backcolor="#CCCACA" uuid="16eec3af-117b-46a5-a042-f15006cb4dd9">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Code UE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="180" y="99" width="80" height="17" backcolor="#CCCACA" uuid="fbba8185-3e6e-4894-8152-eacfb86532f3"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Type d'UE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="60" y="99" width="120" height="17" backcolor="#CCCACA" uuid="2a766d26-7ba4-4544-b356-78e9f2a1f1ee"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Unite d'enseignement]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="260" y="99" width="40" height="17" backcolor="#CCCACA" uuid="360c9dc3-4f53-41a0-a499-672e2a6344ff"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Credit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="340" y="99" width="60" height="17" backcolor="#CCCACA" uuid="c03c0406-48f5-4c96-bb14-09a98c7ed663"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[UE Validé?]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="300" y="99" width="40" height="17" backcolor="#CCCACA" uuid="6094c674-100c-4bea-804a-6d59c925010b"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Moy. /20]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="475" y="99" width="80" height="17" backcolor="#CCCACA" uuid="d2880a4d-cbfe-41e3-aa1b-4fa36b5b12e4"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Session]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Opaque" x="400" y="99" width="75" height="17" backcolor="#CCCACA" uuid="b4f91a05-ec02-440b-92be-f4c813626e9f">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Appreciation]]></text>
+				</staticText>
+				<frame>
+					<reportElement mode="Transparent" x="0" y="41" width="555" height="58" uuid="e11d8638-4870-4ce5-a6d2-a0d369fc5cc1"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textField isBlankWhenNull="true">
+						<reportElement x="89" y="41" width="241" height="17" uuid="fe15d6a2-93a8-4e41-832c-bb436a3b6ca1"/>
+						<textElement verticalAlignment="Middle">
+							<font fontName="SansSerif" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA["Né(e) le " + $F{BIRTH_DATE} + " à " + $F{CITY_OF_BIRTH}]]></textFieldExpression>
+					</textField>
+					<textField>
+						<reportElement x="342" y="2" width="208" height="20" uuid="f99647b5-327b-433a-bed9-2095db2e1d3d"/>
+						<textElement verticalAlignment="Middle">
+							<font fontName="SansSerif" size="10" isBold="true"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{CYCLE_NAME_RELEVE}]]></textFieldExpression>
+					</textField>
+				</frame>
+				<componentElement>
+					<reportElement x="-1" y="8" width="178" height="30" uuid="f824bb26-591d-4fe1-bf1d-c804864cdb01"/>
+					<jr:Code128 xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" textPosition="none">
+						<jr:codeExpression><![CDATA[$F{MATRICULE}]]></jr:codeExpression>
+					</jr:Code128>
+				</componentElement>
+				<staticText>
+					<reportElement x="-2" y="6" width="554" height="23" uuid="b8000e9a-8c84-48b6-bd36-cab1535a49ff"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="true"/>
+					</textElement>
+					<text><![CDATA[RELEVE DE NOTES]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="205">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<staticText>
+					<reportElement x="403" y="91" width="152" height="15" uuid="76d47dc7-c0e9-4a29-aac2-a846cfc557d8"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Le Directeur Général]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="400" y="161" width="155" height="15" uuid="a103bad0-40b1-4622-8995-46d575649280">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<textElement textAlignment="Left">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DIRECTOR}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.###">
+					<reportElement mode="Opaque" x="260" y="15" width="40" height="15" forecolor="#FF0307" backcolor="#CCCACA" uuid="0e941e50-1d53-481a-a73d-ff907c8b7f7b"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#000000"/>
+						<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{TotalCreditValide}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="10" y="90" width="152" height="34" uuid="03506aed-44f4-4433-985d-511f715078ec">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Le Directeur des Etudes et de la Programmation]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="14" y="176" width="232" height="15" uuid="9f859369-45bf-472e-b8f9-7328f461c8a3">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<textElement textAlignment="Left">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{DEP_GRADE}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="14" y="161" width="232" height="15" uuid="0c3f2055-24a3-4903-a63d-ed7f9e5258df">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<textElement textAlignment="Left">
+						<font fontName="SansSerif" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{INSPECTOR}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="14" y="173" width="109" height="1" uuid="685bcab5-7051-432c-9095-de17deae7c82">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+				</line>
+				<line>
+					<reportElement x="400" y="173" width="112" height="1" uuid="fd9fde78-e95b-4d88-b698-7bf411941e51">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+				</line>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement x="475" y="71" width="85" height="19" forecolor="#000000" uuid="f492fb8c-520d-444f-97d9-b928917e46d4"/>
+					<textElement textAlignment="Left">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="399" y="71" width="76" height="18" forecolor="#000000" uuid="af7175b4-e7f3-4000-9d99-26bb9493d26f"/>
+					<textElement textAlignment="Center">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Fait à Lomé, le "]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="15" width="260" height="15" uuid="8d315994-1e6d-48f8-8251-143b18deb725"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total des crédits validés]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="0" y="0" width="260" height="15" uuid="45a17d3d-1323-44ae-8a18-44630bdf718b"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total des crédits]]></text>
+				</staticText>
+				<textField pattern="#,##0.###">
+					<reportElement x="260" y="0" width="40" height="15" forecolor="#1A489C" uuid="9a1f68cf-041f-4489-8645-2b2c5aa7cdca">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{TotalCredit}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="30" width="260" height="15" uuid="dc62c62e-157f-4d57-bc8e-fb7fb6468a14"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Moyenne générale]]></text>
+				</staticText>
+				<textField pattern="###0.00;(###0.00)">
+					<reportElement mode="Opaque" x="260" y="30" width="40" height="15" forecolor="#FF0307" backcolor="#CCCACA" uuid="24f3412e-82aa-4afe-90cb-26466e411d04"/>
+					<box>
+						<pen lineWidth="0.25" lineColor="#000000"/>
+						<topPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sommeTotaleNotePonderee}/$V{TotalCreditValide}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="YEARTERM_GROUP">
+		<groupExpression><![CDATA[$F{YEARTERM}]]></groupExpression>
+		<groupHeader>
+			<band height="15">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<textField>
+					<reportElement x="0" y="0" width="555" height="15" forecolor="#1A489C" uuid="f65555ff-1ab3-4f57-b151-f49e06732cc6">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TERM_DESCRIPTION}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="15">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<textField pattern="#,##0.###">
+					<reportElement x="260" y="0" width="40" height="15" forecolor="#1A489C" uuid="3aa3b32f-9435-40c4-a890-da0c59ab3315">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<box>
+						<pen lineWidth="0.25" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{TotalCreditSemestrielValide}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="0" width="260" height="15" uuid="119d0eca-8fd7-4897-bb82-092e63afedeb"/>
+					<box>
+						<pen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total crédits validés]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band height="752" splitType="Stretch">
+			<image>
+				<reportElement x="23" y="121" width="541" height="530" uuid="32503258-d105-4462-a420-67662a5e391b"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="33" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="21" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="180" y="0" width="80" height="21" isPrintWhenDetailOverflows="true" uuid="74e85059-074f-4d72-b6ff-d15207a98dca">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUBJECT_GROUP}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.###" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="260" y="0" width="40" height="21" isPrintWhenDetailOverflows="true" uuid="f94e5fa2-7f42-47f3-a2e4-951ac6e743d7">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CREDIT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="340" y="0" width="60" height="21" isPrintWhenDetailOverflows="true" uuid="e3946153-61e8-439e-b960-26df95c77a9a">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{REUSSI}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00;(###0.00)" isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="300" y="0" width="40" height="21" isPrintWhenDetailOverflows="true" uuid="be4ae5d6-23ff-40ee-aa18-0866091f8027">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MOYENNE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="0" y="0" width="60" height="21" isPrintWhenDetailOverflows="true" uuid="3b86bfb5-56ff-4f50-8930-8725991ee4c8">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CODE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="60" y="0" width="120" height="21" isPrintWhenDetailOverflows="true" uuid="db4d7a4e-6adb-42b0-86ad-948005505ecd">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box topPadding="3" leftPadding="3" bottomPadding="3">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUBJECTNAME}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="475" y="0" width="80" height="21" isPrintWhenDetailOverflows="true" uuid="f5690106-0afe-4573-b0cd-e35bac6de269">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SESSION_TYPE} + "\n" + $F{SCHOOLYEAR}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement stretchType="ContainerHeight" x="400" y="0" width="75" height="21" isPrintWhenDetailOverflows="true" uuid="4968c6dc-0c1e-4454-b5b2-5ca534eae828">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+					<paragraph leftIndent="1"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{GRADE_NAME}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="11"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="18"/>
+	</pageFooter>
+</jasperReport>

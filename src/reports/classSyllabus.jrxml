@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="classSyllabus" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="23eb5c39-980b-4dc2-8780-2c81a69be830">
+	<property name="ireport.zoom" value="1.33100000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="514"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="09abac8d-00e2-4e98-8779-54116f645e7d">
+		<queryString>
+			<![CDATA[SELECT report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT SC.NAME SCHOOL, F.NAME THECLASS, CONCAT_WS(' ', E.FIRST_NAME, E.LAST_NAME) TEACHER, 
+D.NAME SUBJECT, A.DESCRIPTION, B.SYLLABUS_DATE, A.RANK, B.STATUS 
+FROM COURSE_TOPIC A, SYLLABUS B, COURSE C, SUBJECT D, TEACHER E, CLASS F, SCHOOL SC
+WHERE A.COURSE_TOPIC_ID= B.COURSE_TOPIC_ID
+AND B.COURSE_ID = C.COURSE_ID
+AND C.SUBJECT_ID=D.SUBJECT_ID
+AND C.TEACHER_ID= E.TEACHER_ID
+AND C.CLASS_ID = F.CLASS_ID
+AND F.NAME = $P{className}
+AND A.STATUS=1]]>
+	</queryString>
+	<field name="SCHOOL" class="java.lang.String"/>
+	<field name="THECLASS" class="java.lang.String"/>
+	<field name="TEACHER" class="java.lang.String"/>
+	<field name="SYLLABUS_DATE" class="java.sql.Date"/>
+	<field name="SUBJECT" class="java.lang.String"/>
+	<field name="DESCRIPTION" class="java.lang.String"/>
+	<field name="STATUS" class="java.math.BigDecimal"/>
+	<field name="RANK" class="java.math.BigDecimal"/>
+	<sortField name="SUBJECT"/>
+	<sortField name="RANK"/>
+	<group name="Group1" isStartNewPage="true" isReprintHeaderOnEachPage="true">
+		<groupExpression><![CDATA[$F{SUBJECT}]]></groupExpression>
+		<groupHeader>
+			<band height="59">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<textField>
+					<reportElement x="81" y="5" width="258" height="16" forecolor="#FC0D1D" uuid="07b4f703-6628-45df-b191-a98eaace7a59"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{TEACHER}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="81" y="19" width="350" height="16" forecolor="#FC0D1D" uuid="65aa4301-3ba7-4246-b0b3-a176a1c880ca"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SUBJECT}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="1" y="36" width="449" height="1" forecolor="#006699" uuid="d06f29a3-8026-45a2-858b-f5d9ca94dd1c"/>
+				</line>
+				<textField>
+					<reportElement x="1" y="5" width="78" height="16" uuid="45403789-b831-4c2c-9c54-a26b5fc40cd6"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{teacher}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="38" width="51" height="20" uuid="d5c1281e-d444-4e4e-acba-31ad57f89847"/>
+					<box>
+						<pen lineWidth="0.2" lineColor="#006699"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Seq.]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="1" y="19" width="60" height="16" uuid="3f2d59fd-6b3f-44e9-9bf2-3f2fa12d9fe1">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{subject}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="51" y="38" width="88" height="20" uuid="46367f89-16d0-490c-bcd2-e474f97ee978"/>
+					<box>
+						<pen lineWidth="0.2" lineColor="#006699"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{dueDate}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="139" y="38" width="310" height="20" uuid="75c5dd03-de5a-4f1e-b80c-96f55042feec"/>
+					<box>
+						<pen lineWidth="0.2" lineColor="#006699"/>
+					</box>
+					<textElement verticalAlignment="Bottom">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{topic}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<title>
+		<band height="72">
+			<frame>
+				<reportElement mode="Opaque" x="-20" y="-20" width="791" height="92" backcolor="#006699" uuid="6321f5e3-86eb-444f-acc1-8daaaa0d6c60"/>
+				<textField>
+					<reportElement x="20" y="20" width="374" height="43" forecolor="#FFFFFF" uuid="9e48917a-7b59-4ffd-baad-725f45563194"/>
+					<textElement>
+						<font size="34" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$R{syllabus}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="500" y="40" width="272" height="30" forecolor="#DBECF9" uuid="d448c0b6-d493-4be3-acda-fbc7ea3d17f0"/>
+					<textElement textAlignment="Center">
+						<font size="16" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{THECLASS}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="500" y="10" width="272" height="30" forecolor="#E5EFF8" uuid="d42ed538-cd55-4bf1-bc25-3c7569f03492"/>
+					<textElement textAlignment="Center">
+						<font size="16" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SCHOOL}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</title>
+	<detail>
+		<band height="20">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="139" y="0" width="612" height="20" isPrintWhenDetailOverflows="true" uuid="db7cda55-32cc-4867-9051-0ef75e073ff3"/>
+				<box>
+					<pen lineWidth="0.2" lineStyle="Solid" lineColor="#066990"/>
+				</box>
+				<textElement markup="html"/>
+				<textFieldExpression><![CDATA[$F{DESCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="0" width="50" height="20" uuid="4d77bf9b-4ac0-4e56-98fe-5bb43d88ca34"/>
+				<box>
+					<pen lineWidth="0.2" lineStyle="Solid" lineColor="#066990"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{RANK}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="51" y="0" width="88" height="20" uuid="7522181f-bffb-4adc-9854-a9a986a894ad"/>
+				<box>
+					<pen lineWidth="0.2" lineStyle="Solid" lineColor="#066990"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{SYLLABUS_DATE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="17">
+			<textField>
+				<reportElement mode="Opaque" x="0" y="4" width="712" height="13" backcolor="#E6E6E6" uuid="fed27553-a6c4-4a8a-9056-2f6f2589a3e5"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement mode="Opaque" x="712" y="4" width="40" height="13" backcolor="#E6E6E6" uuid="9f5ad531-d413-49c9-874b-8b99e8150fa6"/>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="0" y="4" width="100" height="13" uuid="fc593335-5cbf-4caf-97b3-ff897c676bde"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>

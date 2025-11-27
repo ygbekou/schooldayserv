@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Blank_A4_Landscape" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="0" uuid="849a167f-b90a-4dd1-9a88-ab8476325db5">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ipnetuniv"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="matricule" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="beginDate" class="java.util.Date"/>
+	<queryString>
+		<![CDATA[SELECT SU.NAME SUBBJECT, S.DIRECTOR, DATE_FORMAT(CR.CREATE_DATE,"%m") , CR.BEGIN_DATE, CR.END_DATE, 
+CASE WHEN SEX = 'M' THEN CONCAT_WS(' ','M. ',U.LAST_NAME,U.MIDDLE_NAME,U.FIRST_NAME)
+ELSE CONCAT_WS(' ','Mlle ',U.LAST_NAME,U.MIDDLE_NAME,U.FIRST_NAME) END AS FULL_NAME,
+CASE WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 01 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Janvier')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 02 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Février')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 03 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Mars')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 04 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Avril')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 05 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Mai')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 06 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Juin')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 07 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Juillet')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 08 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Août')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 09 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Septembre')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 10 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Octobre')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 11 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Novembre')
+ WHEN DATE_FORMAT(CR.BEGIN_DATE,"%m") = 12 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.BEGIN_DATE,"%d"),'Décembre')
+END AS BEGINDATE,
+CASE WHEN DATE_FORMAT(CR.END_DATE,"%m") = 01 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Janvier',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 02 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Février',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 03 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Mars',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 04 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Avril',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 05 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Mai',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 06 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Juin',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 07 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Juillet',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 08 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Août',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 09 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Septembre',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 10 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Octobre',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 11 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Novembre',DATE_FORMAT(CR.END_DATE,"%Y"))
+ WHEN DATE_FORMAT(CR.END_DATE,"%m") = 12 THEN  CONCAT_WS(' ',DATE_FORMAT(CR.END_DATE,"%d"),'Décembre',DATE_FORMAT(CR.END_DATE,"%Y"))
+END AS ENDDATE
+FROM SCHOOL S, STUDENT ST 
+INNER JOIN SENROLLMENT SE ON (SE.STUDENT_ID=ST.STUDENT_ID) 
+INNER JOIN SCHOOLYEAR SY  ON (SY.SCHOOLYEAR_ID =SE.SCHOOLYEAR_ID) 
+INNER JOIN CLASS C ON (C.CLASS_ID = SE.CLASS_ID)
+INNER JOIN COURSE CR ON (CR.CLASS_ID=C.CLASS_ID)
+INNER JOIN SUBJECT SU ON (CR.SUBJECT_ID = SU.SUBJECT_ID)
+INNER JOIN USERS U ON (U.USER_ID = ST.USER_ID)
+WHERE ST.MATRICULE=$P{matricule} AND CR.BEGIN_DATE = $P{beginDate}]]>
+	</queryString>
+	<field name="SUBBJECT" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="SUBBJECT"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="subject"/>
+	</field>
+	<field name="DIRECTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="DIRECTOR"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="school"/>
+	</field>
+	<field name="DATE_FORMAT(CR.CREATE_DATE,&quot;%m&quot;)" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label">
+			<![CDATA[DATE_FORMAT(CR.CREATE_DATE,"%m")]]>
+		</property>
+	</field>
+	<field name="BEGIN_DATE" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.label" value="BEGIN_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="course"/>
+	</field>
+	<field name="END_DATE" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.label" value="END_DATE"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="course"/>
+	</field>
+	<field name="FULL_NAME" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="FULL_NAME"/>
+	</field>
+	<field name="BEGINDATE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="BEGINDATE"/>
+	</field>
+	<field name="ENDDATE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.label" value="ENDDATE"/>
+	</field>
+	<background>
+		<band height="555" splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="575" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="540" y="20" width="240" height="22" isRemoveLineWhenBlank="true" uuid="c2d21d47-3153-46d8-9d7b-6e4c02264621"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["REPUBLIQUE TOGOLAISE"]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="550" y="70" width="230" height="30" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="a7507593-8de6-4c94-9a69-d752d73e1062"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Minstère de l'Enseignement Technique et de la Formation Professionnelle"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="40" y="170" width="742" height="35" isRemoveLineWhenBlank="true" uuid="dea2d5e5-1369-4dfc-a99d-1c804bb94645"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="22" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Le Directeur Général de la société IPNET EXPERTS SA Certifie que"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="565" y="430" width="100" height="20" uuid="024ae291-86b6-4086-b427-1bf5f614cfd7"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Délivré à Lomé, le]]></text>
+			</staticText>
+			<textField pattern="d MMMM yyyy" isBlankWhenNull="true">
+				<reportElement x="655" y="430" width="109" height="20" isRemoveLineWhenBlank="true" uuid="8bb4e0dc-e31d-43b4-a7ef-57e1b720e3cb"/>
+				<textElement textAlignment="Center" verticalAlignment="Top" markup="none">
+					<font size="12" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="565" y="450" width="199" height="20" uuid="e38dea57-85c9-436b-ba6e-e51adffe4b4b"/>
+				<textElement>
+					<font size="12"/>
+				</textElement>
+				<text><![CDATA[Le Directeur Général]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="568" y="530" width="191" height="20" forecolor="#000000" uuid="d410f9ac-b491-485c-b977-53c4f9253a70"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{DIRECTOR}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement x="38" y="20" width="178" height="68" uuid="8d348bc5-fe31-42e1-83bb-613e3c574be8"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "logo.png"]]></imageExpression>
+			</image>
+			<rectangle>
+				<reportElement x="-20" y="-25" width="15" height="600" backcolor="#BDAEA1" uuid="420ef97c-141a-4393-b206-9a53445b1c14"/>
+				<graphicElement>
+					<pen lineWidth="0.0" lineColor="rgba(0, 0, 0, 0.0)"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="807" y="-38" width="15" height="611" backcolor="#BDAEA1" uuid="92064c81-dd39-4ae4-a43a-c1e39c39e7c3"/>
+				<graphicElement>
+					<pen lineWidth="0.0" lineColor="rgba(0, 0, 0, 0.0)"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="-5" y="560" width="920" height="15" backcolor="#BDAEA1" uuid="c5c4f519-bd91-41af-a95b-4820546d4fe7"/>
+				<graphicElement>
+					<pen lineWidth="0.0" lineColor="rgba(0, 0, 0, 0.0)"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="-80" y="-20" width="900" height="15" backcolor="#BDAEA1" uuid="93fd4728-bf66-4bde-982b-677ecf6873db"/>
+				<graphicElement>
+					<pen lineWidth="0.0" lineColor="rgba(0, 0, 0, 0.0)"/>
+				</graphicElement>
+			</rectangle>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="540" y="40" width="240" height="12" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="d430e94a-bdf5-472f-820e-f3afdb6bf0af"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Travail-Liberté-Patrie"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="630" y="62" width="70" height="1" uuid="246b56a3-77f4-48df-8268-d3497b6fc08d"/>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement x="38" y="110" width="742" height="60" isRemoveLineWhenBlank="true" uuid="4153b158-c0b7-4e21-83d0-53c7e7de0b01"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="35" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["ATTESTATION"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="39" y="220" width="740" height="30" forecolor="#9C9494" uuid="73b5d58c-c7b3-440d-bc9c-d40a6c91c455"/>
+				<textElement textAlignment="Center">
+					<font size="22" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FULL_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="60" y="270" width="150" height="30" uuid="f6f4d8ac-b27b-4141-b68f-b599a4a528fc"/>
+				<textElement>
+					<font size="14"/>
+				</textElement>
+				<text><![CDATA[a suivi avec succès, du]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="210" y="270" width="190" height="30" uuid="b3b3c76c-dc4b-4d3a-a533-53826f7723f0"/>
+				<textElement>
+					<font size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{BEGINDATE} + "  au  " + $F{ENDDATE} +"  à  "]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="395" y="270" width="145" height="30" uuid="a8a960b5-5761-4f66-9923-0fdadf5d7e20"/>
+				<textElement>
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[IPNET EXPERTS SA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="540" y="270" width="239" height="30" uuid="2370523d-de2a-4f93-8573-444205886e9e"/>
+				<textElement>
+					<font size="14"/>
+				</textElement>
+				<text><![CDATA[à Lomé, la formation intitulée :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="24" y="320" width="755" height="30" uuid="50c806c5-7ec2-49fd-9572-c896e3eabe28"/>
+				<textElement textAlignment="Center">
+					<font size="22" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUBBJECT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="24" y="350" width="758" height="30" uuid="4a06ab40-219a-4b2c-9cfb-b72943b4cdf0"/>
+				<textElement textAlignment="Center">
+					<font size="14"/>
+				</textElement>
+				<text><![CDATA[En foi de quoi la présente Attestation lui est délivrée pour servir et valoir ce que de droit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="20" y="430" width="440" height="40" uuid="2ed2d1f5-2482-4e14-8dcf-e1c671b54b70"/>
+				<text><![CDATA[Ministère de l’Enseignement Technique et de la Formation Professionnelle
+Agrément N° 2009/0255/METFP/CAB/SG/CPO-SE du 04/04/2009
+Portant renouvellement sous N°043/METFP/CAB/SG/SE-CPO du 07/04/2015
+]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="20" y="480" width="120" height="30" uuid="2ec9d6c9-bab1-47f9-b22e-fa3767945537"/>
+				<text><![CDATA[NOS PARTENAIRES :]]></text>
+			</staticText>
+			<image>
+				<reportElement x="130" y="475" width="350" height="50" uuid="c6c1fcf8-370a-49e3-8fff-83f0279d9aea"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "partenaire.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+</jasperReport>

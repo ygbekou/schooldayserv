@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-01-02T01:53:41 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="etatFinancier_chart" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" resourceBundle="i18n" uuid="8edcd8a1-adec-4b13-9797-cce4232e0d8c">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="SCOOLDAY"/>
+	<parameter name="className" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="tuitionName" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT TT.NAME DESCRIPTION, SUM(T.AMOUNT) AMOUNT_DUE, SUM(CASE WHEN P.AMOUNT IS NULL THEN 0 ELSE P.AMOUNT END) AMOUNT_PAID,
+SUM(CASE WHEN P.REBATE IS NULL THEN 0 ELSE P.REBATE END) REMISE,
+SUM(T.AMOUNT)-SUM(CASE WHEN P.AMOUNT IS NULL THEN 0 ELSE P.AMOUNT END) -SUM(CASE WHEN P.REBATE IS NULL THEN 0 ELSE P.REBATE END) RESTE
+FROM TUITION T INNER JOIN TUITION_TYPE TT ON (TT.TUITION_TYPE_ID = T.TUITION_TYPE_ID) 
+INNER JOIN SCHOOLYEAR SY ON (T.SCHOOLYEAR_ID=SY.SCHOOLYEAR_ID) 
+INNER JOIN STUDENT_TUITION ST ON ( T.TUITION_ID =ST.TUITION_ID)
+INNER JOIN STUDENT S ON (S.STUDENT_ID =ST.STUDENT_ID)
+INNER JOIN SENROLLMENT PS ON (PS.STUDENT_ID = S.STUDENT_ID AND SY.SCHOOLYEAR_ID =PS.SCHOOLYEAR_ID) 
+INNER JOIN CLASS C ON (C.CLASS_ID = PS.CLASS_ID)
+LEFT OUTER JOIN ( SELECT SUM(AMOUNT) AMOUNT, SUM(REBATE) REBATE,  STUDENT_TUITION_ID FROM PAYMENT GROUP BY STUDENT_TUITION_ID) P ON (ST.STUDENT_TUITION_ID = P.STUDENT_TUITION_ID )
+WHERE  C.NAME =$P{className}
+AND SY.SCHOOLYEAR_ID=$P{yearId}
+AND TT.NAME =$P{tuitionName}
+GROUP BY TT.NAME]]>
+	</queryString>
+	<field name="DESCRIPTION" class="java.lang.String"/>
+	<field name="AMOUNT_DUE" class="java.math.BigDecimal"/>
+	<field name="AMOUNT_PAID" class="java.math.BigDecimal"/>
+	<field name="REMISE" class="java.math.BigDecimal"/>
+	<field name="RESTE" class="java.math.BigDecimal"/>
+	<group name="GRADE_NAME">
+		<groupExpression><![CDATA[$F{DESCRIPTION}]]></groupExpression>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="179">
+			<bar3DChart>
+				<chart isShowLegend="true" theme="aegean">
+					<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="0" y="0" width="555" height="179" uuid="8debcf21-4f32-4a24-b61d-f864ad2727af"/>
+					<chartTitle position="Top"/>
+					<chartSubtitle/>
+					<chartLegend position="Top"/>
+				</chart>
+				<categoryDataset>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{amountDue}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{DESCRIPTION}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{AMOUNT_DUE}]]></valueExpression>
+						<labelExpression><![CDATA[$F{AMOUNT_DUE}.toString()]]></labelExpression>
+					</categorySeries>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{amountPaid}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{DESCRIPTION}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{AMOUNT_PAID}]]></valueExpression>
+						<labelExpression><![CDATA[$F{AMOUNT_PAID}.toString()]]></labelExpression>
+					</categorySeries>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{amountRemaining}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{DESCRIPTION}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{RESTE}]]></valueExpression>
+						<labelExpression><![CDATA[$F{RESTE}.toString()]]></labelExpression>
+					</categorySeries>
+					<categorySeries>
+						<seriesExpression><![CDATA[$R{rebate}]]></seriesExpression>
+						<categoryExpression><![CDATA[$F{DESCRIPTION}]]></categoryExpression>
+						<valueExpression><![CDATA[$F{REMISE}]]></valueExpression>
+						<labelExpression><![CDATA[$F{REMISE}.toString()]]></labelExpression>
+					</categorySeries>
+				</categoryDataset>
+				<bar3DPlot isShowLabels="true">
+					<plot labelRotation="-2.0">
+						<seriesColor seriesOrder="0" color="#006600"/>
+						<seriesColor seriesOrder="1" color="#33CC00"/>
+						<seriesColor seriesOrder="2" color="#2FED87"/>
+						<seriesColor seriesOrder="3" color="#DAB45B"/>
+						<seriesColor seriesOrder="4" color="#B2B1B2"/>
+						<seriesColor seriesOrder="5" color="#276CD5"/>
+						<seriesColor seriesOrder="6" color="#4AFA55"/>
+						<seriesColor seriesOrder="7" color="#31E3E9"/>
+						<seriesColor seriesOrder="8" color="#B5A5C3"/>
+						<seriesColor seriesOrder="9" color="#0F8864"/>
+						<seriesColor seriesOrder="10" color="#256244"/>
+						<seriesColor seriesOrder="11" color="#CE9E7C"/>
+					</plot>
+					<itemLabel color="#000000" backgroundColor="#FFFFFF"/>
+					<categoryAxisFormat labelRotation="-2.0">
+						<axisFormat/>
+					</categoryAxisFormat>
+					<valueAxisFormat>
+						<axisFormat/>
+					</valueAxisFormat>
+				</bar3DPlot>
+			</bar3DChart>
+		</band>
+	</summary>
+</jasperReport>

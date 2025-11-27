@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-04-01T22:43:36 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Demandes d&apos;inscriptions" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="54c46522-11de-46e3-a259-6b6870fef320">
+	<property name="ireport.zoom" value="1.2100000000000142"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value="YENPVU5UUllgICw0OTEsMTUsYzQ4YmU4NTItYTY5MC00ZDU0LTkwYmQtN2VkOGJjNmRiNGE3O2BD&#xA;TEFTU2AgLDI5NiwxNSxkM2NkZmU1NC0yZTQ1LTQ5ZmMtYThiMC0zY2UzODk5MjBjNDM7YFVTRVJT&#xA;YCAsMzk2LDE1LDY0YjA3ZWExLTc1MmYtNDZhYi04MzQyLWI2Y2Y4YWU1MTkwNDtgU0NIT09MWUVB&#xA;UmAgLDYwOCwxNSxjMTI3NzgwZS0zYjA3LTQ0NzctOWE3Mi1kODYzMGE4NDg3NWU7YFNFTlJPTExN&#xA;RU5UYCAsMTM3LDE1LGJlNmRlNzIwLTM5ZWEtNDI1Yi05NDkxLTViODQ5ZjM5MjE4ZDtgU1RVREVO&#xA;VGAgLDE1LDE1LGZlZmMzYjUxLWIzNGYtNDQxMS05MzZlLTZiZjc1MjRlYzE2Njs="/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<subDataset name="schoolInfo" uuid="f11ece59-385c-41a0-ae54-178a1152630a">
+		<queryString>
+			<![CDATA[SELECT report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="logo" class="java.io.InputStream"/>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="regStatusId" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT CONCAT_WS(', ', B.FIRST_NAME, B.LAST_NAME) ST_NAME, 
+		CONCAT_WS(', ', B.CITY_RESIDENCE,  E.NAME) CITY_COUNTRY,
+		B.CITY_RESIDENCE CITY, E.NAME COUNTRY,
+B.PHONE,B.E_MAIL,C.NAME NIVEAU, CURRENT_DIPLOMA,D.NAME SY,
+  A.NOTES  COMMENTS, BIRTH_DATE,CASE A.STATUS 
+WHEN 0 THEN 'NOUVEAU'
+WHEN 1 THEN 'PRE-INSCRIT'
+WHEN 2 THEN 'REJETE'
+WHEN 3 THEN 'INSCRIT'
+WHEN 4 THEN 'ARCHIVE'
+ELSE 'INCONNU' END STATUS
+FROM ONLINE_REGISTRATION  A, USERS B, LEVELS C, SCHOOLYEAR D, COUNTRY E
+WHERE A.USER_ID= B.USER_ID
+AND C.LEVEL_ID = A.LEVEL_ID
+AND D.SCHOOLYEAR_ID=A.SCHOOLYEAR_ID
+AND E.COUNTRY_ID = B.COUNTRY_RESIDENCE
+AND A.STATUS=$P{regStatusId}]]>
+	</queryString>
+	<field name="ST_NAME" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="CITY_COUNTRY" class="java.lang.String"/>
+	<field name="PHONE" class="java.lang.String"/>
+	<field name="BIRTH_DATE" class="java.sql.Date"/>
+	<field name="E_MAIL" class="java.lang.String"/>
+	<field name="STATUS" class="java.lang.String"/>
+	<field name="NIVEAU" class="java.lang.String"/>
+	<field name="CURRENT_DIPLOMA" class="java.lang.String"/>
+	<field name="SY" class="java.lang.String"/>
+	<field name="COMMENTS" class="java.lang.String"/>
+	<sortField name="NIVEAU" order="Descending"/>
+	<sortField name="COUNTRY"/>
+	<sortField name="ST_NAME"/>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{NIVEAU}]]></groupExpression>
+		<groupHeader>
+			<band height="12">
+				<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="-1" width="555" height="12" forecolor="#0A4EFA" backcolor="#CCCCCC" uuid="0541df95-5163-4a33-a40a-c1bcc9158f48">
+						<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+					</reportElement>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{NIVEAU}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band height="802" splitType="Stretch">
+			<image>
+				<reportElement x="21" y="110" width="509" height="500" uuid="d806beaa-ab4a-4777-a73b-2bf6aea4dd3a"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="80" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="571" height="71" uuid="a1d1445f-7115-4fe2-91b4-f66418090988"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="45" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField>
+				<reportElement mode="Opaque" x="280" y="32" width="40" height="12" backcolor="#CCCCCC" uuid="4d3afbbd-d5d5-49c0-aff8-4fb980548e3f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{year}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement mode="Opaque" x="213" y="32" width="67" height="12" backcolor="#CCCCCC" uuid="638ddcc5-36d6-449a-876c-5c6667ec78cc"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$R{phone}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="-1" y="44" width="556" height="1" uuid="f2dd3dca-14f6-4734-a43b-f16bd962d5f5"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="279" y="31" width="2" height="13" uuid="dcd5e73f-0062-42d1-92e8-23fd09bb10c3"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="-1" y="31" width="2" height="14" uuid="568427d5-8046-4e2a-9562-58bc1577cdbf"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="438" y="32" width="2" height="13" uuid="0b50406d-6761-420b-a54a-e0f7b29433ae"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="213" y="31" width="2" height="14" uuid="8611cb41-9299-42f5-8df5-7b1fb3d016f5"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="553" y="30" width="2" height="15" uuid="8b04a5c9-6d21-4c04-aa26-75cbcd49785a"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="-1" y="30" width="556" height="1" uuid="b1692739-ac54-4a9d-8cd6-189b39191bc6"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="99" y="31" width="2" height="14" uuid="060316c5-cf4c-4e1a-a815-e47c7097a1a4"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="319" y="31" width="2" height="13" uuid="0cd7c222-39fc-4937-8bd1-8ece26c42299"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid" lineColor="#CCCCCC"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement mode="Opaque" x="400" y="32" width="155" height="12" backcolor="#CCCCCC" uuid="c80898e5-23ba-4de2-bfba-6dcc6a835686"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Notes]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="80" y="32" width="133" height="12" backcolor="#CCCCCC" uuid="be834402-588c-4f2e-b6f8-1c782d6d74db"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nom]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="32" width="80" height="12" backcolor="#CCCCCC" uuid="87256665-a435-427c-8cb5-999fd474f1fa"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Ville, Pays]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="320" y="32" width="80" height="12" backcolor="#CCCCCC" uuid="8ebdc3db-b8c9-4497-a507-ace103d548ba"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Diplome]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="4" width="160" height="26" uuid="c922a567-2da1-4c1f-833c-bf33fbbba95b"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Demandes d'inscription - ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="164" y="4" width="336" height="25" forecolor="#FF0703" uuid="dc653935-4ff3-4bff-b540-253407617ee2"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{STATUS}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="12">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<line>
+				<reportElement x="0" y="10" width="555" height="1" forecolor="#CCCCCC" uuid="0f3fe825-4b73-41e9-8f80-4489ab51cc07"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="554" y="0" width="1" height="10" forecolor="#CCCCCC" uuid="d9818901-b482-4122-b97d-3a09401b46c2"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="320" y="0" width="1" height="11" forecolor="#CCCCCC" uuid="e4f4fd5a-6d55-4ef8-9359-8fe945718b22"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="214" y="0" width="1" height="10" forecolor="#CCCCCC" uuid="3c4e1833-3567-4c59-b1f2-ae95ea1e3d31"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="80" y="-1" width="1" height="10" forecolor="#CCCCCC" uuid="1a98ef0b-eb6c-4859-8c39-36f2373dd586"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="-1" y="0" width="1" height="10" forecolor="#CCCCCC" uuid="a94c2b2b-0ac6-4ed5-8129-2d43a53b2868"/>
+				<graphicElement>
+					<pen lineWidth="0.15" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="80" height="12" uuid="063ef063-24c7-4694-8406-6c7af0198ec0">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="1"/>
+				<textElement>
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CITY_COUNTRY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="81" y="0" width="133" height="12" uuid="34424cee-7b3e-4036-a121-d862cf70ee8b">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="1"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="215" y="0" width="64" height="12" uuid="7bce9d30-578d-400f-b675-9d351cc7dd92"/>
+				<box leftPadding="1"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{PHONE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="280" y="0" width="40" height="12" uuid="e5483926-6b5d-4e6b-830d-f686697153d9">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SY}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="400" y="0" width="155" height="12" uuid="180701bc-8aaf-4552-9869-c8fcbec3c615"/>
+				<box leftPadding="1"/>
+				<textElement markup="html">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COMMENTS}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="320" y="0" width="80" height="12" uuid="034d2204-4467-40af-b044-c27ffee67525">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<box leftPadding="1"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{CURRENT_DIPLOMA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

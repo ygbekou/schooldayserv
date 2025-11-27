@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.3.1.final using JasperReports Library version 6.3.1  -->
+<!-- 2018-04-22T03:49:16 -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Liste des eleves" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" resourceBundle="i18n" uuid="54c46522-11de-46e3-a259-6b6870fef320">
+	<property name="ireport.zoom" value="1.2100000000000142"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IPNET_UNIV"/>
+	<style name="Crosstab Data Text" hTextAlign="Center" hImageAlign="Center"/>
+	<subDataset name="schoolInfo" uuid="f11ece59-385c-41a0-ae54-178a1152630a">
+		<queryString>
+			<![CDATA[SELECT report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="logo" class="java.io.InputStream"/>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="examId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="classId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT EX.NAME EXAM_NAME, EX.EXAM_DATE,ET.NAME EXAM_TYPE,EX.RATIO,EX.MAX_MARK,
+SB.NAME SUBJECT_NAME, SY.NAME SCHOOL_YEAR, TM.DESCRIPTION TERM_NAME ,
+ST.MATRICULE, CONCAT_WS(' ', U.FIRST_NAME,U.MIDDLE_NAME, U.LAST_NAME) STUDENT_NAME,
+M.MARK, G.NAME GRADE, CONCAT_WS(' ', TC.FIRST_NAME,TC.MIDDLE_NAME, TC.LAST_NAME) TEACHER_NAME
+FROM STUDENT_COURSE SC     INNER JOIN EXAM EX ON (EX.COURSE_ID = SC.COURSE_ID)  
+INNER JOIN STUDENT ST ON (ST.STUDENT_ID = SC.STUDENT_ID)  
+INNER JOIN COURSE CS ON (CS.COURSE_ID = EX.COURSE_ID)  
+INNER JOIN TEACHER TC ON (TC.TEACHER_ID = CS.TEACHER_ID)
+INNER JOIN SUBJECT SB ON (SB.SUBJECT_ID = CS.SUBJECT_ID)  
+INNER JOIN TERM TM ON (TM.TERM_ID = SC.TERM_ID)  
+INNER JOIN USERS U ON (U.USER_ID = ST.USER_ID)   
+INNER JOIN SCHOOLYEAR SY ON (EX.SCHOOLYEAR_ID=SY.SCHOOLYEAR_ID)
+INNER JOIN EXAM_TYPE ET ON (ET.EXAM_TYPE_ID=EX.EXAM_TYPE_ID)  
+INNER JOIN SENROLLMENT SE ON (SE.STUDENT_ID = ST.STUDENT_ID AND SE.SCHOOLYEAR_ID=EX.SCHOOLYEAR_ID)  
+LEFT OUTER JOIN MARK M ON (M.STUDENT_COURSE_ID=SC.STUDENT_COURSE_ID AND M.EXAM_ID=EX.EXAM_ID)  
+LEFT OUTER JOIN GRADE G ON (G.GRADE_ID =M.GRADE_ID)   WHERE   EX.EXAM_ID=$P{examId}  
+UNION
+SELECT EX.NAME EXAM_NAME, EX.EXAM_DATE,ET.NAME EXAM_TYPE,EX.RATIO,EX.MAX_MARK,
+SB.NAME SUBJECT_NAME, SY.NAME SCHOOL_YEAR, TM.DESCRIPTION TERM_NAME ,
+ST.MATRICULE, CONCAT_WS(' ', U.FIRST_NAME,U.MIDDLE_NAME, U.LAST_NAME) STUDENT_NAME,
+M.MARK, G.NAME GRADE, CONCAT_WS(' ', TC.FIRST_NAME,TC.MIDDLE_NAME, TC.LAST_NAME) TEACHER_NAME  
+FROM STUDENT ST, USERS U, SCHOOLYEAR SY , TEACHER TC,EXAM EX,EXAM_TYPE ET, COURSE CS, TERM TM, SUBJECT SB, SENROLLMENT SE 
+LEFT OUTER JOIN MARK M ON (SE.ENROLLMENT_ID=M.ENROLLMENT_ID AND M.EXAM_ID = $P{examId})
+LEFT OUTER JOIN GRADE G ON (G.GRADE_ID =M.GRADE_ID)  
+WHERE ST.STUDENT_ID = SE.STUDENT_ID 
+AND ST.USER_ID = U.USER_ID AND EX.EXAM_ID = $P{examId}
+AND M.STUDENT_COURSE_ID IS NULL
+AND TC.TEACHER_ID = CS.TEACHER_ID
+AND EX.SCHOOLYEAR_ID=SY.SCHOOLYEAR_ID
+AND SB.SUBJECT_ID = CS.SUBJECT_ID    AND EX.COURSE_ID = CS.COURSE_ID 
+AND EX.TERM_ID = TM.TERM_ID    AND ET.EXAM_TYPE_ID=EX.EXAM_TYPE_ID 
+AND EX.SCHOOLYEAR_ID=SE.SCHOOLYEAR_ID AND SE.CLASS_ID= $P{classId}]]>
+	</queryString>
+	<field name="EXAM_NAME" class="java.lang.String"/>
+	<field name="EXAM_DATE" class="java.util.Date"/>
+	<field name="EXAM_TYPE" class="java.lang.String"/>
+	<field name="RATIO" class="java.lang.Double"/>
+	<field name="MAX_MARK" class="java.lang.Double"/>
+	<field name="SUBJECT_NAME" class="java.lang.String"/>
+	<field name="SCHOOL_YEAR" class="java.lang.String"/>
+	<field name="TERM_NAME" class="java.lang.String"/>
+	<field name="MATRICULE" class="java.lang.String"/>
+	<field name="STUDENT_NAME" class="java.lang.String"/>
+	<field name="MARK" class="java.lang.Double"/>
+	<field name="GRADE" class="java.lang.String"/>
+	<field name="TEACHER_NAME" class="java.lang.String"/>
+	<sortField name="MATRICULE"/>
+	<background>
+		<band height="802" splitType="Stretch">
+			<image>
+				<reportElement x="21" y="110" width="509" height="500" uuid="d806beaa-ab4a-4777-a73b-2bf6aea4dd3a"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="71" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="554" height="71" uuid="a1d1445f-7115-4fe2-91b4-f66418090988"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeaderPortrait.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="100" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="110" y="7" width="210" height="15" uuid="145ebfde-32c5-44bc-9fca-ce474c5cbf3e">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{EXAM_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="435" y="24" width="120" height="15" uuid="e44f8deb-b386-481c-bf70-24402ce93cb5"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{EXAM_DATE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="435" y="41" width="120" height="15" uuid="e3e38a06-183d-4432-a047-37433fa10c51"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{EXAM_TYPE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.##%" isBlankWhenNull="true">
+				<reportElement x="435" y="60" width="120" height="15" uuid="73abc22f-48e1-4202-b826-b88052568eac"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{RATIO}/100.0]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0.###" isBlankWhenNull="true">
+				<reportElement x="110" y="60" width="210" height="15" uuid="1c649b94-a90b-495d-81cc-20e3d5c1c43a"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MAX_MARK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="110" y="41" width="210" height="15" uuid="11b84bf8-f359-4118-8ad1-194528f9a674"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{SUBJECT_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="435" y="7" width="120" height="15" uuid="7586059d-6793-429a-acc1-5c9ca00a1700"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{SCHOOL_YEAR}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="110" y="24" width="210" height="15" uuid="a13fce26-205d-4600-821b-ef4cffa5497a"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{TERM_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="85" width="110" height="15" uuid="73c2f89d-5e69-4c84-8e01-0e034e15c058"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<text><![CDATA[Matricule]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="110" y="85" width="210" height="15" uuid="56260cf7-638c-4c77-9852-840dc2b589c7"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<text><![CDATA[Nom et Prenoms]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="320" y="85" width="100" height="15" uuid="f76bbfad-28eb-4aa4-8204-be126be9c592"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<text><![CDATA[Note]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="420" y="85" width="135" height="15" uuid="5c3c038e-8b9e-443a-b1ed-b7c41b751964"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<text><![CDATA[Appreciation]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="7" width="100" height="15" uuid="e73c017c-d3fc-4908-a507-0067531a82c7">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Description:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="24" width="100" height="15" uuid="0ae195e1-2b5b-4cf2-a5e9-a70b232eb465">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Semestre:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="43" width="100" height="15" uuid="f9aaec0d-65a8-4434-ba93-ddac88b6ab89">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Sujet:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="60" width="100" height="15" uuid="ca443a01-6478-4f9b-95db-2e1064775f20">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Note sur:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="330" y="7" width="100" height="15" uuid="07dd0eb2-0d37-47d4-b8e2-4c2c384acae7">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Annee:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="330" y="24" width="100" height="15" uuid="db265db3-2375-4519-9d6c-21f45c93191f">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Date examen:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="330" y="43" width="100" height="15" uuid="001f77a4-1b14-486e-9fcf-94a04fc138b1">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Type examen:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="330" y="60" width="100" height="15" uuid="44baf0bc-f0f4-47fa-b3bc-39dcedbc4d43">
+					<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Compte pour:]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="15">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="110" height="15" uuid="af09bf58-2b1d-4fc0-9ff4-63153d007e02"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MATRICULE}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="110" y="0" width="210" height="15" uuid="ef4fef3a-4143-45f8-9def-6d826a230301"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{STUDENT_NAME}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="320" y="0" width="100" height="15" uuid="f82e3fd0-0167-42b2-9781-94e03fd8e443"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{MARK}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="420" y="0" width="135" height="15" uuid="1d265a39-ef09-49ce-a066-04853f30c681"/>
+				<box leftPadding="4">
+					<pen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{GRADE}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="25">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<textField>
+				<reportElement x="455" y="10" width="100" height="15" uuid="b0e35522-1d9d-4f73-9cd4-33d0123967db"/>
+				<textElement>
+					<font isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="73">
+			<textField>
+				<reportElement x="380" y="56" width="175" height="15" uuid="5c78270f-638f-4239-a95f-ead698653413"/>
+				<textFieldExpression><![CDATA[$F{TEACHER_NAME}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="380" y="16" width="100" height="15" uuid="7c988838-ca21-48b5-a281-1727b0f7865b"/>
+				<textElement>
+					<font isBold="true" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Enseignant]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

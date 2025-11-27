@@ -1,0 +1,5 @@
+/build/
+/target/
+/.apt_generated/
+/bin/
+/src/com/esoft/util/Constants.java

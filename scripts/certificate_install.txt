@@ -1,0 +1,46 @@
+openssl crl2pkcs7 -nocrl -certfile www_ipnetuniversity_com.crt.cer -out certificate.p7b -certfile CACert.cer
+
+openssl pkcs12 -export -out scoolday.pfx -inkey ipnetuniversity.crt -in www_ipnetuniversity_com.crt -certfile USERTrustRSAAddTrustCA.crt
+
+openssl crl2pkcs7 -nocrl -certfile ipnetuniversity.crt -out scoolday.p7b -certfile www_ipnetuniversity_com.crt
+openssl crl2pkcs7 -nocrl -certfile ipnetuniversity.crt -out scoolday.p7b -certfile USERTrustRSAAddTrustCA.crt
+openssl crl2pkcs7 -nocrl -certfile ipnetuniversity.crt -out scoolday.p7b -certfile SectigoRSADomainValidationSecureServerCA.crt
+openssl crl2pkcs7 -nocrl -certfile ipnetuniversity.crt -out scoolday.p7b -certfile AddTrustExternalCARoot.crt
+
+
+"C:\Program Files\Java\jdk1.8.0_191\bin\keytool"  -import -v -trustcacerts -alias server -file www_ipnetuniversity_com.crt -keystore ipnet.jks  -keypass 123456
+
+
+openssl pkcs12 -export -in www_ipnetuniversity_com.crt -inkey ipnetuniversity.crt -out ipnetuniversity.p12 -name server -CAfile AddTrustExternalCARoot.crt -caname root -chain
+
+keytool -genkey -alias www.ipnetuniversity.com -keyalg RSA -keystore ipnet.jks
+keytool -import -alias root -keystore ipnet1.jks -trustcacerts -file AddTrustExternalCARoot.crt
+keytool -import -alias interm1 -keystore ipnet1.jks -trustcacerts -file USERTrustRSAAddTrustCA.crt
+keytool -import -alias interm2 -keystore ipnet1.jks -trustcacerts -file SectigoRSADomainValidationSecureServerCA.crt
+keytool -import -alias www.ipnetuniversity.com -keystore ipnet1.jks -trustcacerts -file www_ipnetuniversity_com.crt
+
+keytool -import -alias pkey -keystore ipnet.jks -trustcacerts -file ipnetuniversity.com
+
+
+
+openssl pkcs12 -export -in server.crt -inkey server.key \
+               -out server.p12 -name [some-alias] \
+               -CAfile ca.crt -caname root
+
+
+First convert to p12:
+
+openssl pkcs12 -export -in ipnetuniversity.crt -inkey ipnetuniversity.com -name ipnetuniversity.com -out ipnetkey.p12
+
+keytool -importkeystore -deststorepass 123456 -destkeystore ipnet.jks  -srckeystore ipnetkey.p12  -srcstoretype PKCS12
+
+keytool -exportcert -rfc -file ipnetcert.pem -keystore ipnet.jks -alias ipnetuniversity.com
+
+keytool -exportcert -rfc -file root.pem -keystore ipnet1.jks -alias root
+keytool -exportcert -rfc -file interm1.pem -keystore ipnet1.jks -alias interm1
+keytool -exportcert -rfc -file interm2.pem -keystore ipnet1.jks -alias interm2
+keytool -exportcert -rfc -file client.pem -keystore ipnet1.jks -alias www.ipnetuniversity.com
+
+keytool -importcert -keystore ipnet.jks -alias ipnetuniversity.com -file bundle.pem
+
+keytool -importcert -keystore ipnet.jks -alias ipnetkey -file bundle.pem

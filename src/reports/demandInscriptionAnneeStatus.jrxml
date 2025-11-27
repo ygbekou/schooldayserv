@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.6.0.final using JasperReports Library version 6.6.0  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="demandInscriptionAnneeStatus" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="23eb5c39-980b-4dc2-8780-2c81a69be830">
+	<property name="ireport.zoom" value="1.33100000000001"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="514"/>
+	<property name="net.sf.jasperreports.default.pdf.encoding" value="Cp1250"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter (2)"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<subDataset name="schoolInfo" uuid="09abac8d-00e2-4e98-8779-54116f645e7d">
+		<queryString>
+			<![CDATA[SELECT report_header from school where show_report_header=1 limit 1]]>
+		</queryString>
+		<field name="report_header" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\My Projects\\ipnetunivserv\\src\\reports\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="yearId" class="java.lang.Long"/>
+	<parameter name="regStatusId" class="java.lang.Long"/>
+	<queryString>
+		<![CDATA[SELECT CONCAT_WS(' ', U.FIRST_NAME, U.LAST_NAME) ST_NAME, 
+		CONCAT_WS(', ', U.CITY_RESIDENCE,  C.NAME) CITY_COUNTRY,
+		U.CITY_RESIDENCE CITY, C.NAME COUNTRY, DATE_FORMAT(ORE.CREATE_DATE, '%d/%m/%Y') DATE_INSCRIPTION,
+U.PHONE ST_PHONE,U.E_MAIL,L.NAME NIVEAU, CURRENT_DIPLOMA,SY.NAME SY,
+ORE.NOTES  COMMENTS, U.BIRTH_DATE,
+CASE WHEN ORE.TYPE_FORMATION IS NULL THEN '-' ELSE ORE.TYPE_FORMATION END TYPE_FORMATION,
+CASE ORE.STATUS
+WHEN 0 THEN 'NOUVEAU'
+WHEN 1 THEN 'PRE-INSCRIT'
+WHEN 2 THEN 'REJETE'
+WHEN 3 THEN 'INSCRIT'
+WHEN 4 THEN 'ARCHIVE'
+ELSE 'INCONNU' END STATUS
+FROM ONLINE_REGISTRATION ORE
+INNER JOIN USERS U ON (ORE.USER_ID = U.USER_ID)
+INNER JOIN LEVELS L ON (ORE.LEVEL_ID = L.LEVEL_ID)
+INNER JOIN SCHOOLYEAR SY ON (ORE.SCHOOLYEAR_ID = SY.SCHOOLYEAR_ID AND SY.SCHOOLYEAR_ID = $P{yearId})
+INNER JOIN COUNTRY C ON (U.COUNTRY_RESIDENCE = C.COUNTRY_ID)
+WHERE ORE.STATUS = $P{regStatusId}
+ORDER BY NIVEAU]]>
+	</queryString>
+	<field name="ST_NAME" class="java.lang.String"/>
+	<field name="CITY_COUNTRY" class="java.lang.String"/>
+	<field name="CITY" class="java.lang.String"/>
+	<field name="COUNTRY" class="java.lang.String"/>
+	<field name="DATE_INSCRIPTION" class="java.lang.String"/>
+	<field name="ST_PHONE" class="java.lang.String"/>
+	<field name="NIVEAU" class="java.lang.String"/>
+	<field name="CURRENT_DIPLOMA" class="java.lang.String"/>
+	<field name="SY" class="java.lang.String"/>
+	<field name="COMMENTS" class="java.lang.String"/>
+	<field name="TYPE_FORMATION" class="java.lang.String"/>
+	<field name="STATUS" class="java.lang.String"/>
+	<variable name="variable1" class="java.lang.String"/>
+	<group name="Parent" isStartNewPage="true" isResetPageNumber="true">
+		<groupHeader>
+			<band height="105">
+				<textField>
+					<reportElement x="178" y="10" width="400" height="30" uuid="c5277214-a796-4329-9db5-d136acdfe7a5"/>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["DEMANDES D'INSCRIPTION"]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement positionType="Float" mode="Transparent" x="298" y="26" width="160" height="1" uuid="4a4630ea-d12e-47d6-9d80-2ac6331f7b71"/>
+					<graphicElement>
+						<pen lineWidth="2.0" lineStyle="Solid"/>
+					</graphicElement>
+				</line>
+				<textField>
+					<reportElement x="0" y="78" width="100" height="20" uuid="00ae9c1e-a8d1-40c2-b58d-8bf85b6992eb"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Status : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="130" y="78" width="179" height="20" forecolor="#FF0000" uuid="5082b5e2-fd17-4275-98b9-aeb96deac64f"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{STATUS}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1" y="47" width="100" height="20" uuid="ec6d8838-f872-439d-9fba-c5f79fcba072"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Année scolaire : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="130" y="47" width="179" height="20" forecolor="#FF0000" uuid="344620c8-7827-4ddb-aedc-9dd164d147e2"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{SY}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="43">
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="0" y="10" width="220" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="7b53c65a-d83d-4ae3-b089-ca7d1ec0b4f0"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[NOMS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="220" y="10" width="120" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="972a7f02-2d4b-4ff2-9182-ce33c8c09aa9"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[TELEPHONE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="490" y="10" width="110" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="d448fb63-1a64-4f5f-a798-f799a3d1389b"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[DATE INSC.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="710" y="10" width="90" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="0c93ea5f-377e-4891-ab77-dc3b9eeb0c70"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[TYPE FORM.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="340" y="10" width="150" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="142d3b52-9b9d-4add-83b3-2e76f47e007e"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[VILLE, PAYS]]></text>
+				</staticText>
+				<staticText>
+					<reportElement positionType="Float" mode="Opaque" x="600" y="10" width="110" height="33" forecolor="#000000" backcolor="#DBDAD9" uuid="06c5f332-289a-48e0-9726-1e00619939de"/>
+					<box topPadding="10" leftPadding="0">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement textAlignment="Center">
+						<paragraph lineSpacing="1_1_2"/>
+					</textElement>
+					<text><![CDATA[DERNIER DIP.]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band/>
+		</groupFooter>
+	</group>
+	<group name="STUDENT">
+		<groupExpression><![CDATA[$F{NIVEAU}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="340" height="20" backcolor="#99CCFF" uuid="87e2a625-07bb-4b08-b247-e93da10d7203"/>
+					<box topPadding="3" leftPadding="3">
+						<pen lineWidth="1.25"/>
+					</box>
+					<textElement>
+						<font size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{NIVEAU}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band/>
+		</groupFooter>
+	</group>
+	<background>
+		<band height="362" splitType="Stretch">
+			<image evaluationTime="Group" evaluationGroup="STUDENT">
+				<reportElement x="262" y="181" width="189" height="181" uuid="9bd2eae2-b891-48f9-856a-7ead8453895f"/>
+				<imageExpression><![CDATA[$P{SUBREPORT_DIR} + "filigrane.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</background>
+	<pageHeader>
+		<band height="72" splitType="Stretch">
+			<subreport>
+				<reportElement x="1" y="0" width="840" height="71" uuid="6d2bfad0-4524-4ed2-8c8c-a5b12d5ca0c7"/>
+				<subreportParameter name="SUBREPORT_DIR">
+					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR}+"bulletinHeader.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="220" height="32" uuid="a553ad88-d177-46c1-8b7b-da10ddb2304f"/>
+				<box topPadding="5" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{ST_NAME}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="220" y="0" width="120" height="32" uuid="336b6d85-33c2-4858-8b23-81b5f15e0d6c">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="c8656b34-77c3-4bc5-8ae0-308c0665d1c7"/>
+				</reportElement>
+				<box topPadding="5" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{ST_PHONE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0 CFA">
+				<reportElement x="340" y="0" width="150" height="32" uuid="0a08b99f-7d58-45f3-be9d-62d812c4bce5">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="cc6ebb84-cf6f-4cf6-88e6-c0548f658284"/>
+				</reportElement>
+				<box topPadding="5" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{CITY_COUNTRY}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="600" y="0" width="110" height="32" uuid="78dc6d13-6113-48b7-b08c-92b690ff0381">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e039613c-1c5f-4031-ba61-130874dbfb4b"/>
+				</reportElement>
+				<box topPadding="5" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{CURRENT_DIPLOMA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="490" y="0" width="110" height="32" uuid="f0cd69f0-a619-43d1-8546-ca06e0fedfda">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e039613c-1c5f-4031-ba61-130874dbfb4b"/>
+				</reportElement>
+				<box topPadding="5" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{DATE_INSCRIPTION}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="710" y="0" width="91" height="32" uuid="17accc8b-dc8c-475a-a6b9-d68053dd8d60">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="3d6a5386-86f7-44ed-94a4-31385fd67d0f"/>
+				</reportElement>
+				<box topPadding="5" leftPadding="3">
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{TYPE_FORMATION}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="208"/>
+	</summary>
+</jasperReport>
