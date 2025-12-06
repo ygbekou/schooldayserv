@@ -40,7 +40,7 @@ public class Student extends BaseEntity implements Serializable {
 	@Column(name="MIDDLE_NAME")
 	private String middleName;
 	
-	@Column(name = "STATUS") // 0 -> inactif, 1 -> actif étudie à ipnet, 2 -> A fini les études à Ipnet, 3 -> Abandon, 
+	@Column(name = "STATUS") // 0 -> inactif, 1 -> actif, 2 -> A fini, 3 -> Abandon, 
 	private Short status = 0;
 
 	@Column(name = "REGISTRATION_DATE")

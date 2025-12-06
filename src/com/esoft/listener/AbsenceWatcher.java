@@ -190,7 +190,7 @@ public class AbsenceWatcher {
 						"<li>" + l.getName() + " </li> </ul> ");
 			}
 			content.append("<h3> Mais il n'est pas encore arrivé </h3> </div></div>");
-
+// à changer par une configuration
 			String recipients = "ferdinand.batana@ipnetinstitute.com";
 			String mail = Constants.EMAIL_TEMPLATE_2;
 			mail = mail.replace("AUTHOR", "Service scolarité");

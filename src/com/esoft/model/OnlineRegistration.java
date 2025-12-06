@@ -52,6 +52,10 @@ import javax.persistence.Transient;
 	@ManyToOne
 	@JoinColumn(name = "USER_ID", nullable = true)
 	private User user;
+	
+	@ManyToOne
+	@JoinColumn(name = "SCHOOL_ID", nullable = true)
+	private School school;
 
 	@OneToOne
 	@JoinColumn(name = "COLLEGE_ID", nullable = true)
@@ -207,6 +211,14 @@ import javax.persistence.Transient;
 
 	public void setUser(User user) {
 		this.user = user;
+	}
+
+	public School getSchool() {
+		return school;
+	}
+
+	public void setSchool(School school) {
+		this.school = school;
 	}
 
 	public College getCollege() {

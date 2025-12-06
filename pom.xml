@@ -2,12 +2,12 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>ipnetuniversity</groupId>
-	<artifactId>ipnetuniversity</artifactId>
+	<groupId>schoolday</groupId>
+	<artifactId>schoolday</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>war</packaging>
-	<name>ipnetuniversity</name>
-	<description>IPNET UNIVERSITY</description>
+	<name>schoolday</name>
+	<description>SCHOOL DAY</description>
 	<properties>
 		<jdk.version>1.8</jdk.version>
 		<junit.version>4.11</junit.version>
@@ -292,13 +292,13 @@
 			</exclusions>
 		</dependency>
 
-		<dependency>
+	<!--	<dependency>
 			<groupId>jasperreports</groupId>
 			<artifactId>jasperreports-chart-themes</artifactId>
 			<version>6.3.1</version>
 			<scope>system</scope>
-			<systemPath>${project.basedir}/WebContent/WEB-INF/lib/jasperreports-chart-themes-6.3.1.jar</systemPath>
-		</dependency>
+			<systemPath>${project.basedir}/WebContent/WEB-INF/lib/jasperreports-chart-themes-6.3.1.jar</systemPath> 
+		</dependency> -->
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports-fonts</artifactId>

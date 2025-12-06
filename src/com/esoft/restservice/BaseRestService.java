@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.esoft.model.BaseEntity;
 import com.esoft.model.ChartData;
 import com.esoft.model.Client;
 import com.esoft.model.CollegeDocument;
@@ -381,6 +383,12 @@ public class BaseRestService {
 	public @ResponseBody School getSchool() {
 		List<School> baseEntities = (List) baseService.loadAll(School.class);
 		return baseEntities.get(0);
+	}
+	
+	@RequestMapping(value = "/getAllSchools", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody List<School> getAllSchools() {
+		List<School> schools = (List) baseService.loadAll(School.class);
+		    return schools;
 	}
 
 	@RequestMapping(value = "/getAllSchoolYears", method = RequestMethod.GET, headers = "Accept=application/json")
@@ -986,6 +994,8 @@ public class BaseRestService {
 		List<TimeSheetEntryType> retList = (List) baseService.loadAll(TimeSheetEntryType.class);
 		return retList;
 	}
+	
+	
 	
 	@RequestMapping(value = "/saveJpopeUser", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody String saveJpopeUser(@RequestBody UserJpope userJpope) {

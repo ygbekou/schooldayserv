@@ -199,7 +199,7 @@ public class MaterialsAcquiredRestService {
 			//int niemMaterialInAll = retListAllMaterials.size()+1;
 			//int niemMaterialMaterials = retListMaterial.size()+1;
 			
-			identifiant = "IPNET/"+vendorName+"/"+compte+"/"+codeMaterial+"/"+materialsAcquired.getId().intValue()+"/";
+			identifiant = vendorName+"/"+compte+"/"+codeMaterial+"/"+materialsAcquired.getId().intValue()+"/";
 		} catch (Exception e) {
 			System.out.println("Material acquired identifiant code generation Error "+e.getMessage());
 			e.printStackTrace();

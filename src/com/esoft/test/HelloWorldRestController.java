@@ -120,5 +120,6 @@ public class HelloWorldRestController {
 		userServiceTest.deleteAllUsers();
 		return new ResponseEntity<User>(HttpStatus.NO_CONTENT);
 	}
+	
 
 }

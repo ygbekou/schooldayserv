@@ -82,7 +82,7 @@ public class User  extends BaseEntity implements Serializable {
 	@Column(name="CELL_PHONE")
 	private String cellPhone;
 	
-	// '1 - Admin, 2- Teacher, 3- Student, 4- Parent, 5-Employe';
+	// '1 - Admin, 2- Teacher, 3- Student, 4- Parent, 5-Employe, 7-AdminSchool'; 
 	@Column(name="ROLE")
 	private Short role;
 

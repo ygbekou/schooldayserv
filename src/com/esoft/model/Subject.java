@@ -32,9 +32,6 @@ public class Subject extends BaseEntity {
 	@Column(name = "PIC")
 	private String pic = "subject.jpg";
 
-	@Column(name = "SYLLABUS")
-	private String syllabus;
-
 	@Column(name = "DESCRIPTION")
 	private String description;
 
@@ -150,13 +147,6 @@ public class Subject extends BaseEntity {
 		this.costEnt = costEnt;
 	}
 
-	public String getSyllabus() {
-		return syllabus;
-	}
-
-	public void setSyllabus(String syllabus) {
-		this.syllabus = syllabus;
-	}
 
 	@Override
 	public String toString() {

@@ -91,7 +91,6 @@ public class School extends BaseEntity{
 	@Column(name="DEP_GRADE")
 	private String depGrade;
 	
-	private String code;
 	
 	@ColumnTransformer(
 			   read="AES_DECRYPT(UNHEX(DEFAULT_PASSWORD), UNHEX(SHA2('The secret passphrase', 512)))",
@@ -304,12 +303,4 @@ public class School extends BaseEntity{
 		this.depGrade = depGrade;
 	}
 
-	public String getCode() {
-		return code;
-	}
-
-	public void setCode(String code) {
-		this.code = code;
-	}
-	
 }

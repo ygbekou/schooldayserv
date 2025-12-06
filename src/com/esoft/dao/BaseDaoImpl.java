@@ -8996,7 +8996,7 @@ public class BaseDaoImpl<T extends BaseEntity> extends HibernateDaoSupport imple
 		}
 		
 		if(!l.isEmpty()) {
-			message = "Bienvenue à iPnet ! vous avez "+list.size()+" cours en programme actuellement ("+messageHeures+")";
+			message = "Bienvenue! vous avez "+list.size()+" cours en programme actuellement ("+messageHeures+")";
 		}
 		return message;
 	}

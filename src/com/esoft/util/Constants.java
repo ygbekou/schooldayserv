@@ -65,9 +65,9 @@ public interface Constants {
 	
 	 public static String REPORT_RESULT_FOLDER = "C:\\My projects\\ipnetunivui\\src\\assets\\reports\\";
 	 public static String PIC_FOLDER = "C:\\My projects\\ipnetunivui\\src";
-	 public static String DB_URL = "jdbc:mysql://localhost:3306/ipnetunivprod?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=utf8";
+	 public static String DB_URL = "jdbc:mysql://localhost:3306/schoolday?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=utf8";
 	 public static String DB_USER = "root"; 
-	 public static String DB_PASS = "Softenza123@!"; 
+	 public static String DB_PASS = "admin"; 
 	 public static Locale LOCALE = new Locale("fr", "FR"); 
 	 public static String CANCEL_URL = "http://localhost:4200/#/student/studentMain?studentMain=active"; 
 	 public static String RETURN_URL = "http://localhost:4200/#/student/studentMain?studentMain=active";
